@@ -26,7 +26,7 @@ assert.match(tutorial,/slimeTutorialCompleted_v3/,'versão do tutorial não foi 
 assert.match(tutorial,/slimeTutorialCompleted_v3/,'chave do tutorial não foi versionada');
 assert.match(css,/#run-board/,'estilo do HUD não encontrado');
 assert.ok(css.includes('#item-toggle{\n left:auto!important;top:auto!important;right:12px!important;'),'botão de inventário deve ter posição e limites explícitos');
-assert.match(css,/width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;max-width:50px!important/,'botão de inventário não pode esticar e cobrir a arena');
+assert.match(css,/width:50px!important;height:50px!important;\s*min-width:50px!important;min-height:50px!important;max-width:50px!important/,'botão de inventário não pode esticar e cobrir a arena');
 assert.match(css,/right:88px/,'HUD da partida precisa deixar espaço para o botão Lobby');
 assert.match(css,/run-board-xp-track/,'barra de XP da HUD não foi estilizada');
 assert.match(css,/chestLidLift/,'animação da tampa do baú ausente');

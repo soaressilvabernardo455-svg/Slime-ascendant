@@ -677,9 +677,122 @@ const NM={
 function passiveSummary(key,level){const n=Math.max(0,Math.floor(Number(level)||0)),spec={vida:['vida máxima',20],dano:['dano',8],vel:['velocidade',10],recarga:['tempo de recarga',10],xp:['experiência recebida',15],sorte:['moedas recebidas',10]};if(spec[key]){const [name,per]=spec[key];return '+'+(per*n)+'% de '+name+' no total ('+per+'% por nível)'}if(key==='ima')return 'Ímã: alcance de '+Math.round(260*(1+.8*n))+' unidades (+80% por nível)';if(key==='regen')return '+'+n+' HP adicionais em cada pulso de regeneração';if(key==='armadura')return 'Reduz o dano recebido em '+Math.min(85,8*n)+'% no total (8% por nível)';if(key==='crit')return '+'+Math.min(60,5*n)+' pontos percentuais de chance crítica (5% por nível)';return NM['s:'+key]?.[1]||'Melhoria passiva'}
 function powerSummary(key,level,cls){const n=Math.max(1,Math.floor(Number(level)||1));if(key==='orb')return n>=5?'5/5: seis orbes vermelhos giram mais rápido ao redor do Cavaleiro.':n+' nível(is): '+(1+n)+' orbes orbitam e causam dano ao tocar inimigos';if(key==='raio')return n>=5?'5/5: relâmpagos limitados e uma explosão de fogo em área a cada 4 segundos.':n+' nível(is): relâmpago em poucos alvos e magia de fogo a cada 4 segundos; os danos evoluem nos níveis 3 e 4';if(key==='chuva')return n>=5?'5/5: chuva de nove flechas perfurantes com impacto luminoso.':n+'/5: dispara '+(1+n)+' flecha(s) em sequência, com dano e alcance crescentes';if(key==='proj')return n>=5?(cls==='arqueiro'?'5/5: dispara uma chuva de nove flechas perfurantes.':'5/5: projéteis explodem ao atingir o alvo.'):'Nível '+n+': projéteis perseguem inimigos; níveis maiores aumentam dano e quantidade';if(key==='nova')return n>=5?'5/5: Nova ampliada e invoca esqueletos especiais para o Necromante.':'Nível '+n+': aumenta o dano e o raio da explosão';if(key==='aura')return n>=5?'5/5: aura maior, com pulsos de cura e dano mais fortes.':'Nível '+n+': amplia a aura e aumenta o dano contínuo';if(key==='meteoro')return 'Nível '+n+': meteoro de impacto em área, com dano crescente e até três alvos';if(key==='lanca')return 'Nível '+n+': lança perfurante; cada nível aumenta dano e perfuração';if(key==='corrente')return 'Nível '+n+': eletricidade salta entre mais inimigos e causa mais dano';if(key==='espinhos')return 'Nível '+n+': amplia a barreira e aumenta o dano ao redor';if(key==='furacao')return 'Nível '+n+': aumenta o raio, dano e força que empurra inimigos';return NM['p:'+key]?.[1]||'Poder aprimorado'}
 const ER=[10,8,16,26,11,12,13,7,14],KS=[2,2,3,5,2,2,2,1,3];
-const RUN_BOSS_TIMES=[4500,9000,13500,18000],RUN_TICKS=18000;
+const RUN_BOSS_TIMES=[4500,9000,13500,16200],RUN_TICKS=18000;
 const RUN_DIFFICULTY={easy:{hp:.78,damage:.68,speed:.9,spawn:1.28,xp:1.12},medium:{hp:1,damage:1,speed:1,spawn:1,xp:1},hard:{hp:1.3,damage:1.28,speed:1.08,spawn:.9,xp:1.3},inferno:{hp:1.65,damage:1.7,speed:1.13,spawn:.84,xp:1.55}};
 const ITEMS={espada:['Espada Afiada','+12% de dano',1800,0],escudo:['Escudo','-15% de dano recebido',2200,0],botas:['Botas Velozes','+8% de velocidade',1400,0],amuleto:['Amuleto','+15% de XP',0,120],amuleto_celestial:['Amuleto Celestial','+50% de XP · item VIP especial',0,0],anel:['Anel da Sorte','+15% de moedas',0,160],coracao:['Coração de Cristal','+25% de vida máxima',0,200]};
+const RARITY_META={
+ comum:{label:'Comum',color:'#cbd5e1',rank:1},
+ incomum:{label:'Incomum',color:'#86efac',rank:2},
+ raro:{label:'Raro',color:'#60a5fa',rank:3},
+ epico:{label:'Épico',color:'#c084fc',rank:4},
+ mitico:{label:'Mítico',color:'#fb7185',rank:5},
+ lendario:{label:'Lendário',color:'#fbbf24',rank:6}
+};
+const CLASS_RARITY={normal:'comum',arqueiro:'incomum',curandeiro:'incomum',mago:'raro',cavaleiro:'raro',necromante:'epico',colosso:'mitico',vazio:'lendario',guardiao:'lendario'};
+const GEAR_DEFS={
+ cajado_viajante:{name:'Cajado do Viajante',slot:'arma',rarity:'comum',icon:'staff',desc:'+3% de dano mágico',stats:{damage:.03}},
+ tunica_folha:{name:'Armadura de Folhas',slot:'armadura',rarity:'comum',icon:'armor',desc:'+5% de vida máxima',stats:{hp:.05}},
+ botas_cacador:{name:'Botas do Caçador',slot:'botas',rarity:'incomum',icon:'boots',desc:'+5% de velocidade',stats:{speed:.05}},
+ luvas_runicas:{name:'Luvas Rúnicas',slot:'luvas',rarity:'raro',icon:'gloves',desc:'+6% de dano e +2% de recarga',stats:{damage:.06,cooldown:.02}},
+ robe_arcano:{name:'Manto Arcano',slot:'armadura',rarity:'raro',icon:'robe',desc:'+8% de vida e +4% de defesa',stats:{hp:.08,armor:.04}},
+ amuleto_lunar:{name:'Amuleto Lunar',slot:'amuleto',rarity:'epico',icon:'amulet',desc:'+10% de experiência',stats:{xp:.10}},
+ cajado_solar:{name:'Cajado Solar',slot:'arma',rarity:'epico',icon:'staff',desc:'+10% de dano e +3% de recarga',stats:{damage:.10,cooldown:.03}},
+ armadura_draconica:{name:'Armadura Dracônica',slot:'armadura',rarity:'mitico',icon:'armor',desc:'+15% de vida e +8% de defesa',stats:{hp:.15,armor:.08}},
+ cetro_celestial:{name:'Cetro Celestial',slot:'arma',rarity:'lendario',icon:'staff',desc:'+14% de dano e +7% de recarga',stats:{damage:.14,cooldown:.07}},
+ tomo_vazio:{name:'Tomo do Vazio',slot:'reliquia',rarity:'lendario',icon:'book',desc:'+12% de experiência e +10% de moedas',stats:{xp:.12,coins:.10}}
+};
+const GEAR_SLOTS={arma:'Arma',armadura:'Armadura',botas:'Botas',luvas:'Luvas',amuleto:'Amuleto',reliquia:'Relíquia'};
+const CHEST_DEFS={
+ comum:{name:'Baú Comum',rarity:'comum',currency:'cr',cost:120,desc:'Equipamento comum e incomum.'},
+ raro:{name:'Baú Raro',rarity:'raro',currency:'rc',cost:8,desc:'Equipamento raro e épico.'}
+};
+const CHEST_POOLS={
+ comum:['cajado_viajante','tunica_folha','botas_cacador'],
+ raro:['luvas_runicas','robe_arcano','amuleto_lunar','cajado_solar']
+};
+// Baús pagos mostram conteúdo fixo, sem sorteio ou probabilidades.
+const FIXED_PREMIUM_CHESTS={
+ epico:{name:'Pacote Épico',rarity:'epico',price:'Compra futura',items:['robe_arcano','amuleto_lunar'],coins:500},
+ mitico:{name:'Pacote Mítico',rarity:'mitico',price:'Compra futura',items:['armadura_draconica','cajado_solar'],coins:1200},
+ lendario:{name:'Pacote Lendário',rarity:'lendario',price:'Compra futura',items:['cetro_celestial','tomo_vazio'],coins:2500}
+};
+const REDEEM_CODES=Object.freeze({});
+function rarityLabel(key){return RARITY_META[key]?.label||'Comum'}
+function rarityColor(key){return RARITY_META[key]?.color||'#cbd5e1'}
+function equippedGearPayload(){
+ const out={};
+ for(const [slot,id] of Object.entries(SV.equipped||{})){
+  if(GEAR_DEFS[id]&&GEAR_DEFS[id].slot===slot&&Number(SV.gearInventory?.[id]||0)>0){
+   out[slot]={id,level:Math.max(1,Math.min(5,Math.floor(Number(SV.gearLevels?.[id])||1)))};
+  }
+ }
+ return out;
+}
+function gearBonuses(payload=equippedGearPayload()){
+ const total={damage:0,hp:0,armor:0,speed:0,xp:0,coins:0,cooldown:0};
+ for(const item of Object.values(payload||{})){
+  const def=GEAR_DEFS[item&&item.id];if(!def)continue;
+  const level=Math.max(1,Math.min(5,Math.floor(Number(item.level)||1)));
+  for(const [key,value] of Object.entries(def.stats||{}))if(Object.prototype.hasOwnProperty.call(total,key))total[key]+=value*level;
+ }
+ for(const key of Object.keys(total))total[key]=Math.min(key==='armor'?.35:.6,total[key]);
+ return total;
+}
+function gearOwned(id){return Math.max(0,Math.floor(Number(SV.gearInventory?.[id])||0))}
+function saveGear(){save();lobby()}
+function addGearLoot(id){
+ if(!GEAR_DEFS[id])return false;
+ if(!SV.gearInventory||typeof SV.gearInventory!=='object')SV.gearInventory={};
+ SV.gearInventory[id]=Math.min(99,gearOwned(id)+1);
+ if(!SV.gearLevels||typeof SV.gearLevels!=='object')SV.gearLevels={};
+ if(!SV.gearLevels[id])SV.gearLevels[id]=1;
+ return true;
+}
+function redeemCode(raw){
+ const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,32);
+ if(!code){toast('Digite um código.');return}
+ const reward=REDEEM_CODES[code];
+ if(!reward){toast('Código inválido ou ainda não cadastrado.');return}
+ if(!Array.isArray(SV.redeemedCodes))SV.redeemedCodes=[];
+ if(SV.redeemedCodes.includes(code)){toast('Esse código já foi resgatado neste perfil.');return}
+ if(reward.co)SV.co+=Math.max(0,Math.floor(reward.co));
+ if(reward.cr)SV.cr+=Math.max(0,Math.floor(reward.cr));
+ if(reward.rc)SV.rc+=Math.max(0,Math.floor(reward.rc));
+ if(Array.isArray(reward.items))reward.items.forEach(addGearLoot);
+ if(reward.vip)SV.vip=true;
+ SV.redeemedCodes.push(code);save();lobby();toast('Código resgatado com sucesso!');
+}
+function upgradeGear(id){
+ const def=GEAR_DEFS[id],level=Math.max(1,Math.min(5,Math.floor(Number(SV.gearLevels?.[id])||1))),copies=gearOwned(id),cost=level*350;
+ if(!def||copies<2||level>=5){toast(level>=5?'Este item já está no nível máximo.':'Você precisa de uma cópia extra do item para melhorar.');return}
+ if(SV.co<cost){toast('Você precisa de '+cost+' moedas para melhorar este item.');return}
+ SV.co-=cost;SV.gearInventory[id]=copies-1;SV.gearLevels[id]=level+1;save();lobby();toast(def.name+' melhorado para nível '+(level+1)+'!');
+}
+function toggleGear(id){
+ const def=GEAR_DEFS[id];if(!def||gearOwned(id)<1)return;
+ const slot=def.slot;
+ if(SV.equipped?.[slot]===id){delete SV.equipped[slot];save();lobby();toast(def.name+' removido.');return}
+ SV.equipped[slot]=id;save();lobby();toast(def.name+' equipado!');
+}
+function openCrystalChest(type){
+ const def=CHEST_DEFS[type];if(!def)return;
+ if(Number(SV[def.currency]||0)<def.cost){toast('Saldo insuficiente para este baú.');return}
+ SV[def.currency]-=def.cost;
+ const pool=CHEST_POOLS[type],id=pool[Math.floor(Math.random()*pool.length)];
+ addGearLoot(id);const item=GEAR_DEFS[id];
+ save();lobby();showChestReward(item,type);
+}
+function showChestReward(item,type){
+ if(!item)return;
+ let box=document.getElementById('gear-reward-modal');
+ if(!box){box=document.createElement('div');box.id='gear-reward-modal';box.className='modal-backdrop';document.body.appendChild(box)}
+ const rarity=RARITY_META[item.rarity]||RARITY_META.comum;
+ box.innerHTML='<section class="gear-reward-card" role="dialog" aria-modal="true"><div class="chest-open-spark">✦</div><small>BAÚ '+rarity.label.toUpperCase()+'</small><h2>Equipamento encontrado!</h2><div class="gear-reward-icon">'+(item.icon==='staff'?'🪄':item.icon==='armor'?'🛡️':item.icon==='boots'?'👢':item.icon==='gloves'?'🥊':item.icon==='robe'?'🥋':item.icon==='book'?'📘':'🔮')+'</div><b class="rarity-'+item.rarity+'">'+item.name+'</b><p>'+item.desc+'</p><em style="color:'+rarity.color+'">'+rarity.label+' · '+(GEAR_SLOTS[item.slot]||item.slot)+'</em><button type="button" id="gear-reward-close">Continuar</button></section>';
+ box.style.display='grid';$('gear-reward-close').onclick=()=>{box.style.display='none'};
+ playSfx('achievement');haptic([25,35,70]);
+}
+function gearCardIcon(item){return item.icon==='staff'?'🪄':item.icon==='armor'?'🛡️':item.icon==='boots'?'👢':item.icon==='gloves'?'🥊':item.icon==='robe'?'🥋':item.icon==='book'?'📘':'🔮'}
+
 const MAPS=[['Floresta Antiga',0,0],['Deserto Dourado',6000,0],['Tundra Gelada',15000,0],['Vulcão Carmesim',0,300]];
 const TH=[{vg:'#000a'},{vg:'#3b2a0faa'},{vg:'#0b2a4aaa'},{vg:'#2a0a05cc'}];
 
@@ -739,12 +852,13 @@ const STORE_CLASSES=[['Colosso Solar','Classe exclusiva · força solar e resist
 const UPG={vida:['Vida','+10% de vida máxima por nível'],dano:['Dano','+8% de dano por nível'],vel:['Velocidade','+4% de velocidade por nível'],moeda:['Moedas','+10% de moedas por nível']};
 function permanentUpgradeTotal(k,level){const total={vida:level*10,dano:level*8,vel:level*4,moeda:level*10}[k]||0;const unit={vida:'vida máxima',dano:'dano',vel:'velocidade',moeda:'moedas'}[k]||k;return '+'+total+'% de '+unit+' no total ('+({vida:10,dano:8,vel:4,moeda:10}[k]||0)+'% por compra)'}
 const CLASS_INFO={normal:'Equilibrado e fácil de dominar',mago:'Magia e dano à distância',cavaleiro:'Resistente e feito para a linha de frente',necromante:'Energia sombria e explosões',curandeiro:'Suporte e recuperação de vida',arqueiro:'Ataques rápidos e perfurantes',colosso:'Força solar, alta resistência e meteoros em área',vazio:'Poder sombrio extremo e furacões destrutivos',guardiao:'Classe VIP · lanças astrais perfurantes e defesa sólida'};
+const CLASS_RARITY={normal:'comum',arqueiro:'incomum',curandeiro:'incomum',mago:'raro',cavaleiro:'raro',necromante:'epico',colosso:'mitico',vazio:'lendario',guardiao:'lendario'};
 const MAP_INFO=['Campos verdes, ruínas e flores brilhantes','Dunas douradas e formações rochosas','Gelo azul, neve e cristais','Pedras vulcânicas e rios de lava'];
 const ucost=l=>Math.round(220*Math.pow(l+1,1.42)),W8=[4,8,10,12,12,12,12,10];
 const dk=(h,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*f))).toString(16).padStart(2,'0')).join('');
 const hs=(i,j)=>((i*73856093)^(j*19349663))>>>0;
 let SV;try{SV=JSON.parse(localStorage.getItem('slimeSave')||'null')}catch(e){SV=null}
-SV=Object.assign({co:0,cr:0,economyVersion:0,quality:1,showFps:0,cls:['normal'],sel:'normal',name:'',createdAt:new Date().toISOString(),up:{},maps:[0],map:0,best:0,items:[],ach:[],day:'',streak:0,mute:0,volume:75,haptics:1,difficulty:'medium',vip:false,mapAccessVersion:0},SV&&typeof SV==='object'&&!Array.isArray(SV)?SV:{});
+SV=Object.assign({co:0,cr:0,rc:0,economyVersion:0,quality:1,showFps:0,cls:['normal'],sel:'normal',name:'',createdAt:new Date().toISOString(),up:{},maps:[0],map:0,best:0,items:[],gearInventory:{},gearLevels:{},equipped:{},redeemedCodes:[],ach:[],day:'',streak:0,mute:0,volume:75,haptics:1,difficulty:'medium',vip:false,mapAccessVersion:0},SV&&typeof SV==='object'&&!Array.isArray(SV)?SV:{});
 if(Number(SV.mapAccessVersion||0)<MAP_ACCESS_VERSION){SV.maps=(Array.isArray(SV.maps)?SV.maps:[0]).filter(i=>Number(i)!==3);SV.mapAccessVersion=MAP_ACCESS_VERSION;try{localStorage.slimeSave=JSON.stringify(SV)}catch(e){}}
 const savedQuality=Number(SV.quality);SV.quality=Number.isInteger(savedQuality)?Math.max(0,Math.min(2,savedQuality)):1;SV.showFps=SV.showFps?1:0;
 const savedVolume=Number(SV.volume);SV.volume=Number.isFinite(savedVolume)?Math.max(0,Math.min(100,Math.round(savedVolume))):75;
@@ -755,10 +869,19 @@ if(!SV.cls.includes('normal'))SV.cls.unshift('normal');
 SV.maps=Array.isArray(SV.maps)?[...new Set(SV.maps.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<MAPS.length))]:[0];
 if(!SV.maps.includes(0))SV.maps.unshift(0);
 SV.items=Array.isArray(SV.items)?[...new Set(SV.items.filter(k=>Object.prototype.hasOwnProperty.call(ITEMS,k)))]:[];
+SV.rc=Math.max(0,Math.floor(Number(SV.rc)||0));
+SV.gearInventory=SV.gearInventory&&typeof SV.gearInventory==='object'&&!Array.isArray(SV.gearInventory)?SV.gearInventory:{};
+for(const id of Object.keys(SV.gearInventory)){if(!GEAR_DEFS[id])delete SV.gearInventory[id];else SV.gearInventory[id]=Math.max(0,Math.min(99,Math.floor(Number(SV.gearInventory[id])||0)))}
+SV.gearLevels=SV.gearLevels&&typeof SV.gearLevels==='object'&&!Array.isArray(SV.gearLevels)?SV.gearLevels:{};
+for(const id of Object.keys(SV.gearLevels)){if(!GEAR_DEFS[id])delete SV.gearLevels[id];else SV.gearLevels[id]=Math.max(1,Math.min(5,Math.floor(Number(SV.gearLevels[id])||1)))}
+SV.equipped=SV.equipped&&typeof SV.equipped==='object'&&!Array.isArray(SV.equipped)?SV.equipped:{};
+for(const [slot,id] of Object.entries(SV.equipped)){if(!GEAR_DEFS[id]||GEAR_DEFS[id].slot!==slot||!(SV.gearInventory[id]>0))delete SV.equipped[slot]}
+SV.redeemedCodes=Array.isArray(SV.redeemedCodes)?[...new Set(SV.redeemedCodes.filter(v=>typeof v==='string').map(v=>v.slice(0,32)))]:[];
+
 SV.ach=Array.isArray(SV.ach)?[...new Set(SV.ach.map(Number).filter(Number.isFinite))]:[];
 SV.up=Object.assign({vida:0,dano:0,vel:0,moeda:0},SV.up&&typeof SV.up==='object'&&!Array.isArray(SV.up)?SV.up:{});
 for(const k of Object.keys(UPG)){const value=Number(SV.up[k]);SV.up[k]=Number.isFinite(value)?Math.max(0,Math.min(10,Math.floor(value))):0}
-for(const k of ['co','cr','best']){const value=Number(SV[k]);SV[k]=Number.isFinite(value)?Math.max(0,Math.floor(value)):0}
+for(const k of ['co','cr','rc','best']){const value=Number(SV[k]);SV[k]=Number.isFinite(value)?Math.max(0,Math.floor(value)):0}
 SV.streak=Number.isFinite(Number(SV.streak))?Math.max(0,Math.min(36500,Math.floor(Number(SV.streak)))):0;
 SV.economyVersion=Math.max(0,Math.min(ECONOMY_VERSION,Math.floor(Number(SV.economyVersion)||0)));
 if(SV.economyVersion<ECONOMY_VERSION){SV.co=0;SV.cr=0;SV.economyVersion=ECONOMY_VERSION;try{localStorage.slimeSave=JSON.stringify(SV)}catch(e){}}
@@ -1276,7 +1399,7 @@ async function toggleDeveloperMode(){
 
 let currentPixModalPayload='';
 function lobby(){
- $('bal').textContent=developerModeEnabled?'🪙 ∞　💎 ∞':'🪙 '+SV.co+'　💎 '+SV.cr;
+ $('bal').textContent=developerModeEnabled?'🪙 ∞　💎 ∞　💠 ∞':'🪙 '+SV.co+'　💎 '+SV.cr+'　💠 '+SV.rc;
  const selEl=$('sel');selEl.textContent=LB[SV.sel]+' · Nível 1'+(SV.vip?' · 👑 VIP':'')+(developerModeEnabled?' · TESTE DEV':'');selEl.classList.toggle('vip-name',!!SV.vip);
  $('rec').textContent='🏆 Onda '+SV.best;$('lobby-map-name').textContent=(MAPS[SV.map]||MAPS[0])[0];if(document.activeElement!==$('n'))$('n').value=SV.name||$('n').value;
  const diffMeta={easy:['Fácil','Inimigos mais fracos e ritmo suave (+12% XP).'],medium:['Médio','Experiência padrão equilibrada para todos os mapas.'],hard:['Difícil','Inimigos mais fortes e rápidos (+30% XP).'],inferno:['Inferno','Metade da vida máxima, sem cura passiva e desafio extremo (+55% XP).']};
@@ -1374,10 +1497,10 @@ function lobby(){
  const compareBar=document.createElement('div');compareBar.id='class-compare-bar';compareBar.className='class-compare-bar';
  const defaultCompareHtml='<span>Comparando com <b>'+LB[baseKey]+'</b> · ❤️ '+baseAttr.hp+' · ⚔️ '+fmtNum(baseAttr.dm*10,true)+' · 👟 '+fmtNum(baseAttr.sp,false)+'</span><small>Passe ou toque nos cards para ver diferenças</small>';
  compareBar.innerHTML=defaultCompareHtml;cs.append(compareBar);
- CL.forEach(k=>{const price=PRICE[k],pc=price?price[0]:0,pk=price?price[1]:0,own=developerModeEnabled||SV.cls.includes(k)||(k==='guardiao'&&SV.vip),b=document.createElement('button'),art=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small'),stats=document.createElement('small'),deltas=document.createElement('span'),sub=document.createElement('em'),c=document.createElement('canvas');
+ CL.forEach(k=>{const price=PRICE[k],pc=price?price[0]:0,pk=price?price[1]:0,own=developerModeEnabled||SV.cls.includes(k)||(k==='guardiao'&&SV.vip),b=document.createElement('button'),art=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small'),stats=document.createElement('small'),deltas=document.createElement('span'),sub=document.createElement('em'),rarityTag=document.createElement('em'),c=document.createElement('canvas');
   b.className='class-card'+(own&&SV.sel===k?' s':'');b.style.setProperty('--class-color',CO[k]||'#4ade80');art.className='class-art';copy.className='class-copy';c.width=80;c.height=80;
   const g=c.getContext('2d');if(g){g.globalAlpha=own?1:.68;try{slime(g,40,64,k,0,false,0,0,false,developerModeEnabled?!!developerSettings.vip:!!SV.vip)}catch(error){console.warn('Prévia da classe indisponível:',k,error)}}
-  art.append(c);title.textContent=LB[k];desc.textContent=CLASS_INFO[k];const attr=OCLS[k]||{hp:100,dm:1,sp:4.8};stats.className='class-stats';stats.textContent='VIDA '+attr.hp+'  ·  DANO '+fmtNum(attr.dm*10,true)+'  ·  VEL '+fmtNum(attr.sp,false);
+  art.append(c);title.textContent=LB[k];desc.textContent=CLASS_INFO[k];rarityTag.className='class-rarity rarity-'+(CLASS_RARITY[k]||'comum');rarityTag.textContent='RARIDADE · '+rarityLabel(CLASS_RARITY[k]);const attr=OCLS[k]||{hp:100,dm:1,sp:4.8};stats.className='class-stats';stats.textContent='VIDA '+attr.hp+'  ·  DANO '+fmtNum(attr.dm*10,true)+'  ·  VEL '+fmtNum(attr.sp,false);
   deltas.className='class-deltas';
   if(k===baseKey){
    const baseTag=document.createElement('span');baseTag.className='class-delta pos';baseTag.textContent='✦ BASE DA COMPARAÇÃO';deltas.append(baseTag);
@@ -1391,7 +1514,7 @@ function lobby(){
    const showDiff=()=>{compareBar.innerHTML='<span><b>'+LB[k]+'</b> vs '+LB[baseKey]+'</span><span>❤️ <b class="'+dHp.cls+'">'+dHp.txt+'</b> · ⚔️ <b class="'+dDm.cls+'">'+dDm.txt+'</b> · 👟 <b class="'+dSp.cls+'">'+dSp.txt+'</b></span>'};
    b.onmouseenter=showDiff;b.onfocus=showDiff;b.onmouseleave=()=>{compareBar.innerHTML=defaultCompareHtml};
   }
-  sub.textContent=own?(developerModeEnabled?'DISPONÍVEL · TESTE DEV':SV.sel===k?'SELECIONADO':'DESBLOQUEADO'):price?(pc?pc+' moedas':pk+' cristais'):(k==='guardiao'?'INCLUSO NO VIP':'EXCLUSIVO · LOJA');copy.append(title,desc,stats,deltas,sub);b.append(art,copy);
+  sub.textContent=own?(developerModeEnabled?'DISPONÍVEL · TESTE DEV':SV.sel===k?'SELECIONADO':'DESBLOQUEADO'):price?(pc?pc+' moedas':pk+' cristais'):(k==='guardiao'?'INCLUSO NO VIP':'EXCLUSIVO · LOJA');copy.append(title,desc,rarityTag,stats,deltas,sub);b.append(art,copy);
   b.onclick=()=>{if(developerModeEnabled){SV.sel=k;lobby();return}if(own)SV.sel=k;else if(price&&(pc?SV.co>=pc:SV.cr>=pk)){if(pc)SV.co-=pc;else SV.cr-=pk;SV.cls.push(k);SV.sel=k;playSfx('achievement')}else if(!price){const storeTab=document.querySelector('[data-t="b"]');if(storeTab)storeTab.click();toast(k==='guardiao'?'Classe desbloqueada com o VIP na Loja.':'Classe exclusiva disponível na Loja.');return}else{playSfx('error');toast('Saldo insuficiente para desbloquear essa classe.');return}save();lobby()};cs.append(b)});
  $('tu').innerHTML='<div class="section-intro"><span>PROGRESSÃO</span><h2>Melhorias permanentes</h2><p>Fortaleça seu slime em combate. Cada atributo pode chegar ao nível 10.</p></div>'+Object.keys(UPG).map(k=>{const l=SV.up[k],cost=ucost(l),max=l>=10;
   return '<div class="upgrade-card" style="--upgrade-color:'+(upgradeColors[k]||'#86efac')+'"><span class="upgrade-icon">'+svgIcon(k,'item-svg')+'</span><div class="upgrade-copy"><b>'+UPG[k][0]+'</b><small>'+permanentUpgradeTotal(k,l)+'</small><em>NÍVEL '+l+'/10</em><span class="upgrade-track"><i style="width:'+(l*10)+'%"></i></span></div><button '+(max||(!developerModeEnabled&&SV.co<cost)?'disabled':'')+' onclick="buy(\''+k+'\')">'+(max?'MAX':developerModeEnabled?'GRÁTIS · TESTE':cost+' moedas')+'</button></div>'}).join('');

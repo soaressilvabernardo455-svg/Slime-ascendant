@@ -46,6 +46,14 @@ assert.match(html,/gearInventory\[id\]=Math\.max\(local\.gearInventory/,'invent�
 
 assert.match(html,/Bônus de 10 minutos/,'resumo da recompensa de conclusão ausente');
 assert.match(server,/const GEAR_CATALOG=/,'servidor não valida catálogo de equipamentos');
+assert.match(server,/colosso:\{hp:200/,'servidor não reconhece a classe Colosso');
+assert.match(server,/vazio:\{hp:240/,'servidor não reconhece a classe Vazio');
+assert.match(server,/guardiao:\{hp:185/,'servidor não reconhece a classe Guardião');
+assert.match(server,/CLASS_MAIN_POWER=\{[^}]*colosso:'meteoro',vazio:'furacao',guardiao:'lanca'/,'poderes principais das três classes novas não estão sincronizados');
+assert.match(auth,/PROGRESS_CLASSES = new Set\(\[[^\]]*'colosso', 'vazio', 'guardiao'/,'a nuvem não preserva as nove classes');
+assert.match(auth,/PROGRESS_GEAR = Object\.freeze/,'lista de equipamentos permitidos na nuvem ausente');
+assert.match(auth,/rc: number\(raw\.rc\), gearInventory, gearLevels, equipped, redeemedCodes/,'API de progresso não persiste cristais raros e equipamentos');
+
 assert.match(server,/function cleanGear\(/,'servidor não valida equipamentos enviados');
 assert.match(server,/RUN_DURATION_TICKS=18000/,'servidor não tem limite de dez minutos');
 assert.match(server,/rareCrystals:2/,'bônus final não concede cristais raros');

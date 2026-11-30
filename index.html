@@ -582,8 +582,8 @@ button:not(:disabled):active{transform:translateY(1px) scale(.965)}
 .tab-panel{animation:cardRise .24s ease-out both}
 @media(prefers-reduced-motion:reduce){#m.lobby-screen:after,.tab-panel{animation:none!important}button{transition:none!important}}
 
-</style><link rel="stylesheet" href="/polish.css?v=1"></head><body>
-<canvas id="c"></canvas><div id="item-hud" aria-label="Itens equipados"></div><button id="item-toggle" type="button" aria-label="Abrir inventário" aria-expanded="false" onclick="toggleItemInventory()"><span class="item-toggle-icon">🎒</span><span id="item-count" class="item-count">0</span></button><div id="fps-indicator" aria-live="off">FPS …</div><div id="ping-indicator" aria-live="off">PING …</div><div id="run-board" aria-live="off"><div class="run-board-top"><b id="run-board-wave">ONDA 1</b><b id="run-board-time">TEMPO 00:00</b></div><div id="run-board-boss">Próximo chefe em 02:30</div><div id="run-board-boss-bar" class="h"><i></i></div><div class="run-board-stats"><span id="run-board-level">NÍVEL 1</span><span id="run-board-health">VIDA 100/100</span><span id="run-board-enemies">INIMIGOS PRÓXIMOS 0</span></div></div><button id="ex" aria-label="Voltar ao lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lobby</span></button>
+</style><link rel="stylesheet" href="/polish.css?v=2"></head><body>
+<canvas id="c"></canvas><div id="item-hud" aria-label="Itens equipados"></div><button id="item-toggle" type="button" aria-label="Abrir inventário" aria-expanded="false" onclick="toggleItemInventory()"><span class="item-toggle-icon">🎒</span><span id="item-count" class="item-count">0</span></button><div id="fps-indicator" aria-live="off">FPS …</div><div id="ping-indicator" aria-live="off">PING …</div><div id="run-board" aria-live="off"><div class="run-board-top"><b id="run-board-wave">ONDA 1</b><b id="run-board-time">TEMPO 00:00</b></div><div id="run-board-boss">Próximo chefe em 02:30</div><div id="run-board-boss-bar" class="h"><i></i></div><div class="run-board-xp"><div class="run-board-xp-track"><i id="run-board-xp-fill"></i></div><span id="run-board-xp-text">XP 0/100</span><b id="run-board-currency">🪙 0 · 💎 0</b></div><div class="run-board-stats"><span id="run-board-level">NÍVEL 1</span><span id="run-board-health">VIDA 100/100</span><span id="run-board-enemies">INIMIGOS PRÓXIMOS 0</span></div></div><button id="ex" aria-label="Voltar ao lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lobby</span></button>
 <div id="m" class="lobby-screen">
  <header class="lobby-top">
   <div class="brand-panel glass">
@@ -703,18 +703,25 @@ const GEAR_DEFS={
 };
 const GEAR_SLOTS={arma:'Arma',armadura:'Armadura',botas:'Botas',luvas:'Luvas',amuleto:'Amuleto',reliquia:'Relíquia'};
 const CHEST_DEFS={
- comum:{name:'Baú Comum',rarity:'comum',currency:'cr',cost:120,desc:'Equipamento comum e incomum.'},
- raro:{name:'Baú Raro',rarity:'raro',currency:'rc',cost:8,desc:'Equipamento raro e épico.'}
+ comum:{name:'Baú Comum',rarity:'comum',currency:'cr',cost:120,desc:'Mais chances de equipamentos comuns, com uma pequena chance de Incomum.'},
+ incomum:{name:'Baú Incomum',rarity:'incomum',currency:'cr',cost:300,desc:'Equipamentos incomuns e uma chance de encontrar itens Raros.'},
+ raro:{name:'Baú Raro',rarity:'raro',currency:'rc',cost:8,desc:'Equipamentos raros e chance de equipamento Épico.'}
 };
 const CHEST_POOLS={
  comum:['cajado_viajante','tunica_folha','botas_cacador'],
+ incomum:['botas_cacador','luvas_runicas','robe_arcano'],
  raro:['luvas_runicas','robe_arcano','amuleto_lunar','cajado_solar']
+};
+const CHEST_WEIGHTS={
+ comum:{cajado_viajante:60,tunica_folha:30,botas_cacador:10},
+ incomum:{botas_cacador:65,luvas_runicas:25,robe_arcano:10},
+ raro:{luvas_runicas:45,robe_arcano:35,amuleto_lunar:15,cajado_solar:5}
 };
 // Baús pagos mostram conteúdo fixo, sem sorteio ou probabilidades.
 const FIXED_PREMIUM_CHESTS={
- epico:{name:'Pacote Épico',rarity:'epico',price:'Compra futura',items:['robe_arcano','amuleto_lunar'],coins:500},
- mitico:{name:'Pacote Mítico',rarity:'mitico',price:'Compra futura',items:['armadura_draconica','cajado_solar'],coins:1200},
- lendario:{name:'Pacote Lendário',rarity:'lendario',price:'Compra futura',items:['cetro_celestial','tomo_vazio'],coins:2500}
+ epico:{name:'Baú Épico',rarity:'epico',price:'Compra futura',items:['robe_arcano','amuleto_lunar'],coins:500},
+ mitico:{name:'Baú Mítico',rarity:'mitico',price:'Compra futura',items:['armadura_draconica','cajado_solar'],coins:1200},
+ lendario:{name:'Baú Lendário',rarity:'lendario',price:'Compra futura',items:['cetro_celestial','tomo_vazio'],coins:2500}
 };
 const REDEEM_CODES=Object.freeze({});
 function rarityLabel(key){return RARITY_META[key]?.label||'Comum'}
@@ -774,22 +781,41 @@ function toggleGear(id){
  if(SV.equipped?.[slot]===id){delete SV.equipped[slot];save();lobby();toast(def.name+' removido.');return}
  SV.equipped[slot]=id;save();lobby();toast(def.name+' equipado!');
 }
+function rollChestLoot(type){
+ const weights=CHEST_WEIGHTS[type]||{},entries=Object.entries(weights).filter(([id,weight])=>GEAR_DEFS[id]&&Number(weight)>0);
+ const total=entries.reduce((sum,[,weight])=>sum+Number(weight),0);
+ if(!total)return null;
+ let roll=Math.random()*total;
+ for(const [id,weight] of entries){roll-=Number(weight);if(roll<0)return id}
+ return entries[entries.length-1][0];
+}
 function openCrystalChest(type){
  const def=CHEST_DEFS[type];if(!def)return;
- if(Number(SV[def.currency]||0)<def.cost){toast('Saldo insuficiente para este baú.');return}
- SV[def.currency]-=def.cost;
- const pool=CHEST_POOLS[type],id=pool[Math.floor(Math.random()*pool.length)];
- addGearLoot(id);const item=GEAR_DEFS[id];
+ const id=rollChestLoot(type),item=GEAR_DEFS[id];
+ if(!item){toast('Este baú está temporariamente indisponível.');return}
+ const balance=Math.max(0,Number(SV[def.currency])||0);
+ if(balance<def.cost){toast('Saldo insuficiente para este baú.');return}
+ SV[def.currency]=balance-def.cost;
+ if(!addGearLoot(id)){SV[def.currency]+=def.cost;toast('Não foi possível guardar o item.');return}
  save();lobby();showChestReward(item,type);
 }
 function showChestReward(item,type){
  if(!item)return;
  let box=document.getElementById('gear-reward-modal');
  if(!box){box=document.createElement('div');box.id='gear-reward-modal';box.className='modal-backdrop';document.body.appendChild(box)}
- const rarity=RARITY_META[item.rarity]||RARITY_META.comum;
- box.innerHTML='<section class="gear-reward-card" role="dialog" aria-modal="true"><div class="chest-open-spark">✦</div><small>BAÚ '+rarity.label.toUpperCase()+'</small><h2>Equipamento encontrado!</h2><div class="gear-reward-icon">'+(item.icon==='staff'?'🪄':item.icon==='armor'?'🛡️':item.icon==='boots'?'👢':item.icon==='gloves'?'🥊':item.icon==='robe'?'🥋':item.icon==='book'?'📘':'🔮')+'</div><b class="rarity-'+item.rarity+'">'+item.name+'</b><p>'+item.desc+'</p><em style="color:'+rarity.color+'">'+rarity.label+' · '+(GEAR_SLOTS[item.slot]||item.slot)+'</em><button type="button" id="gear-reward-close">Continuar</button></section>';
- box.style.display='grid';$('gear-reward-close').onclick=()=>{box.style.display='none'};
- playSfx('achievement');haptic([25,35,70]);
+ if(box._chestRevealTimeout)clearTimeout(box._chestRevealTimeout);
+ const chestRarityKey=CHEST_DEFS[type]?.rarity||FIXED_PREMIUM_CHESTS[type]?.rarity||item.rarity;
+ const chestRarity=RARITY_META[chestRarityKey]||RARITY_META.comum;
+ const itemRarity=RARITY_META[item.rarity]||RARITY_META.comum;
+ const chestName=CHEST_DEFS[type]?.name||FIXED_PREMIUM_CHESTS[type]?.name||'Baú';
+ box.innerHTML='<section class="chest-opening-card" role="dialog" aria-modal="true"><div class="chest-opening-stage"><div class="chest-opening-glow"></div><div class="chest-art" aria-hidden="true"><i class="chest-body"></i><i class="chest-band"></i><i class="chest-lid"></i><i class="chest-lock"></i></div><div class="chest-opening-ring"></div></div><small class="chest-opening-label">'+chestName.toUpperCase()+'</small><h2>O baú está abrindo...</h2><p>Uma recompensa está prestes a aparecer.</p><div class="chest-opening-meter"><i></i></div></section>';
+ box.style.display='grid';playSfx('chest');haptic([30,35,45]);
+ box._chestRevealTimeout=setTimeout(()=>{
+  if(!box.isConnected||box.style.display==='none')return;
+  box.innerHTML='<section class="gear-reward-card loot-revealed" role="dialog" aria-modal="true"><div class="chest-open-spark">✦</div><small>RECOMPENSA DE '+chestName.toUpperCase()+'</small><h2>Equipamento encontrado!</h2><div class="gear-reward-icon rarity-glow-'+item.rarity+'">'+gearCardIcon(item)+'</div><b class="rarity-'+item.rarity+'">'+item.name+'</b><p>'+item.desc+'</p><em class="chest-reward-rarity" style="color:'+itemRarity.color+'">ITEM '+itemRarity.label.toUpperCase()+' · '+(GEAR_SLOTS[item.slot]||item.slot)+'</em><small class="chest-tier-label" style="color:'+chestRarity.color+'">RARIDADE DO BAÚ · '+chestRarity.label.toUpperCase()+'</small><button type="button" id="gear-reward-close">Continuar</button></section>';
+  $('gear-reward-close').onclick=()=>{if(box._chestRevealTimeout)clearTimeout(box._chestRevealTimeout);box.style.display='none'};
+  playSfx('achievement');haptic([25,35,70]);
+ },1050);
 }
 function gearCardIcon(item){return item.icon==='staff'?'🪄':item.icon==='armor'?'🛡️':item.icon==='boots'?'👢':item.icon==='gloves'?'🥊':item.icon==='robe'?'🥋':item.icon==='book'?'📘':'🔮'}
 
@@ -1459,10 +1485,10 @@ function lobby(){
  store.insertAdjacentHTML('beforeend',
  '<div class="store-section-title">BAÚS DE EQUIPAMENTO</div>'+
  '<div class="chest-currency-line"><span>💎 Cristais comuns: <b>'+SV.cr+'</b></span><span>💠 Cristais raros: <b>'+SV.rc+'</b></span></div>'+
- Object.entries(CHEST_DEFS).map(([key,chest])=>{const pool=CHEST_POOLS[key]||[],chance=pool.length?100/pool.length:0,loot=pool.map(id=>GEAR_DEFS[id].name+' ('+chance.toFixed(1).replace('.',',')+'%)').join(' · ');return '<article class="store-card chest-store-card rarity-border-'+chest.rarity+'"><span class="store-symbol">'+(key==='comum'?'🧰':'💠')+'</span><b>'+chest.name+'</b><em class="rarity-'+chest.rarity+'">'+rarityLabel(chest.rarity)+'</em><small>'+chest.desc+'</small><small>Loot possível: '+loot+'</small><button type="button" data-chest-buy="'+key+'" '+(SV[chest.currency]<chest.cost?'disabled':'')+'>Abrir · '+chest.cost+' '+(chest.currency==='cr'?'cristais':'cristais raros')+'</button></article>'}).join('')+
- '<div class="store-section-title">PACOTES DE CONTEÚDO FIXO</div>'+
+ Object.entries(CHEST_DEFS).map(([key,chest])=>{const pool=CHEST_POOLS[key]||[],weights=CHEST_WEIGHTS[key]||{},total=Object.values(weights).reduce((sum,n)=>sum+n,0),loot=pool.map(id=>{const chance=((weights[id]||0)/(total||1))*100;return GEAR_DEFS[id].name+' ('+chance.toFixed(1).replace('.',',')+'%)'}).join(' · ');return '<article class="store-card chest-store-card rarity-border-'+chest.rarity+'"><span class="store-symbol">'+(key==='comum'?'🧰':key==='incomum'?'🎁':'💠')+'</span><b>'+chest.name+'</b><em class="rarity-'+chest.rarity+'">'+rarityLabel(chest.rarity)+'</em><small>'+chest.desc+'</small><small>Probabilidades: '+loot+'</small><button type="button" data-chest-buy="'+key+'" '+(Number(SV[chest.currency]||0)<chest.cost?'disabled':'')+'>Abrir · '+chest.cost+' '+(chest.currency==='cr'?'cristais comuns':'cristais raros')+'</button></article>'}).join('')+
+ '<div class="store-section-title">BAÚS ÉPICO, MÍTICO E LENDÁRIO</div>'+
  Object.entries(FIXED_PREMIUM_CHESTS).map(([key,chest])=>'<article class="store-card chest-store-card rarity-border-'+key+'"><span class="store-symbol">'+(key==='epico'?'🔮':key==='mitico'?'🌌':'👑')+'</span><b>'+chest.name+'</b><em class="rarity-'+key+'">'+rarityLabel(key)+'</em><small>Conteúdo garantido: '+chest.items.map(id=>GEAR_DEFS[id].name).join(' + ')+'</small><small>+ '+chest.coins.toLocaleString('pt-BR')+' moedas. Sem sorteio.</small><button type="button" disabled>Compra direta ainda não configurada</button></article>').join('')+
- '<div class="store-note">Os pacotes Épico, Mítico e Lendário mostram exatamente o que entregam; não há baú aleatório pago nem pagamento conectado nesta versão.</div>'+
+ '<div class="store-note">Os baús Épico, Mítico e Lendário mostram o conteúdo garantido. A compra real permanece desativada nesta versão.</div>'+
  '<div class="store-section-title">RESGATAR CÓDIGO</div>'+
  '<div class="redeem-panel"><p>Digite um código de recompensa. Os códigos serão cadastrados quando você me enviar os valores.</p><div class="redeem-row"><input id="redeem-code-input" type="text" maxlength="32" placeholder="Digite seu código" autocomplete="off" autocapitalize="characters"><button id="redeem-code-btn" type="button">Resgatar</button></div><small>Um código só pode ser usado uma vez por perfil.</small></div>'
  );
@@ -2160,6 +2186,10 @@ function updateRunBoard(snapshot){
  $('run-board-level').textContent='NÍVEL '+Math.max(1,Number(player&&player.l)||1);
  $('run-board-health').textContent='VIDA '+Math.max(0,Math.ceil(Number(player&&player.h)||0))+'/'+Math.max(1,Math.ceil(Number(player&&player.m)||1));
  $('run-board-enemies').textContent='INIMIGOS PRÓXIMOS '+enemies;
+  const xpNow=Math.max(0,Number(player&&player.xp)||0),xpNeed=Math.max(1,Number(player&&player.nx)||1),xpRatio=Math.max(0,Math.min(1,xpNow/xpNeed));
+  const xpFill=$('run-board-xp-fill');if(xpFill)xpFill.style.width=(xpRatio*100).toFixed(1)+'%';
+  $('run-board-xp-text').textContent='XP '+Math.floor(xpNow)+'/'+Math.floor(xpNeed);
+  $('run-board-currency').textContent='🪙 '+(player&&player.dev?'∞':Math.max(0,Number(player&&player.co)||0))+' · 💎 '+(player&&player.dev?'∞':Math.max(0,Number(player&&player.cr)||0));
 }
 const LEVEL_COLORS=['#fde047','#5eea8a','#38bdf8','#f472b6','#c084fc','#fb923c','#ffffff'];
 function spawnLevelUpBurst(wx,wy,newLevel){
@@ -2364,13 +2394,8 @@ function draw(t){requestAnimationFrame(draw);
  for(const id of remotePlayers.keys())if(!activeRemoteIds.has(id))remotePlayers.delete(id);
  drawWorldParticles(cx,cy,W,H,S.mp|0,dt);
  x.restore();
- const hpBarRatio=Math.max(0,Math.min(1,(Number(p.h)||0)/(Number(p.m)||1))),xpBarRatio=Math.max(0,Math.min(1,(Number(p.xp)||0)/(Number(p.nx)||1)));
+ const hpBarRatio=Math.max(0,Math.min(1,(Number(p.h)||0)/(Number(p.m)||1)));
  const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,hpBarRatio<.3?'#7f1d1daa':T.vg);x.fillStyle=g;x.fillRect(0,0,W,H);
- const gameSafeTop=GAME_SAFE_TOP;x.fillStyle='#07140dcc';x.fillRect(8,gameSafeTop,166,52);x.strokeStyle='#ffffff30';x.lineWidth=1;x.strokeRect(8.5,gameSafeTop+.5,165,51);
- x.fillStyle='#3b0d0d';x.fillRect(14,gameSafeTop+6,154,9);x.fillStyle='#ef4444';x.fillRect(14,gameSafeTop+6,154*hpBarRatio,9);x.fillStyle='#fecaca66';x.fillRect(14,gameSafeTop+6,154*hpBarRatio,2);
- x.fillStyle='#0c2a3a';x.fillRect(14,gameSafeTop+20,154,6);x.fillStyle='#38bdf8';x.fillRect(14,gameSafeTop+20,154*xpBarRatio,6);x.fillStyle='#e0f2fe88';x.fillRect(14,gameSafeTop+20,154*xpBarRatio,1);
- x.fillStyle=p.l>=5?'#fbbf24':'#fff';x.font='13px sans-serif';x.textAlign='left';x.font='11px sans-serif';x.fillText(p.l>=5?'✦ NV '+p.l+' · ASCENDENTE · '+Math.ceil(p.h)+'/'+p.m+' HP':'NV '+p.l+' · '+Math.ceil(p.h)+'/'+p.m+' HP',14,gameSafeTop+38);
- x.textAlign='right';x.font='bold 12px system-ui';x.lineWidth=3;x.strokeStyle='#07140dcc';x.fillStyle='#e6f4e6ee';const coinText=p.dev?'🪙 ∞  💎 ∞':'🪙 '+p.co+'  💎 '+p.cr;x.strokeText(coinText,W-108,Math.max(29,gameSafeTop+2));x.fillText(coinText,W-108,Math.max(29,gameSafeTop+2));
  // A onda e o tempo já aparecem no painel lateral; não desenhamos outra faixa no centro.
  x.font='16px sans-serif';x.fillStyle='#fff';
  if(joy){x.strokeStyle='#fff6';x.lineWidth=2;x.beginPath();x.arc(joy.x,joy.y,50,0,7);x.stroke();x.fillStyle='#fff4';x.beginPath();x.arc(joy.px,joy.py,18,0,7);x.fill();x.fillStyle='#fff'}

@@ -2,9 +2,9 @@ const http=require('http'),fs=require('fs'),crypto=require('crypto'),{WebSocketS
 const R=Math.random,PW=['proj','orb','nova','raio','aura','chuva','meteoro','lanca','corrente','espinhos','furacao'],PS=['vida','dano','vel','recarga','ima','regen','xp','armadura','crit','sorte'];
 const DIFFICULTIES={easy:{hp:.78,damage:.68,speed:.9,spawn:1.28,xp:1.12},medium:{hp:1,damage:1,speed:1,spawn:1,xp:1},hard:{hp:1.3,damage:1.28,speed:1.08,spawn:.9,xp:1.3},inferno:{hp:1.65,damage:1.7,speed:1.13,spawn:.84,xp:1.55}};
 const BOSS_TICKS=[4500,9000,13500,16200],RUN_DURATION_TICKS=18000;
-const CLASS_MAIN_POWER={normal:'proj',mago:'raio',cavaleiro:'orb',necromante:'nova',curandeiro:'aura',arqueiro:'proj'};
-const CLASS_POWER_OWNER={proj:'normal',orb:'cavaleiro',nova:'necromante',raio:'mago',aura:'curandeiro',chuva:'arqueiro'};
-const CLS={normal:{hp:100,sp:4.8,dm:.8,pw:'proj'},mago:{hp:70,sp:4.8,dm:.92,pw:'raio'},cavaleiro:{hp:150,sp:4.2,dm:1.05,pw:'orb'},necromante:{hp:85,sp:4.8,dm:1,pw:'nova'},curandeiro:{hp:110,sp:4.8,dm:.7,pw:'aura',heal:1},arqueiro:{hp:80,sp:5.2,dm:.9,pw:'chuva',pr:2}};
+const CLASS_MAIN_POWER={normal:'proj',mago:'raio',cavaleiro:'orb',necromante:'nova',curandeiro:'aura',arqueiro:'chuva',colosso:'meteoro',vazio:'furacao',guardiao:'lanca'};
+const CLASS_POWER_OWNER={proj:'normal',orb:'cavaleiro',nova:'necromante',raio:'mago',aura:'curandeiro',chuva:'arqueiro',meteoro:'colosso',furacao:'vazio',lanca:'guardiao'};
+const CLS={normal:{hp:105,sp:4.85,dm:.86,pw:'proj'},mago:{hp:78,sp:4.9,dm:.96,pw:'raio'},cavaleiro:{hp:155,sp:4.4,dm:1.08,pw:'orb'},necromante:{hp:92,sp:4.85,dm:1.02,pw:'nova'},curandeiro:{hp:118,sp:4.85,dm:.78,pw:'aura',heal:1},arqueiro:{hp:86,sp:5.25,dm:.96,pw:'chuva',pr:2},colosso:{hp:200,sp:5.4,dm:1.5,pw:'meteoro'},vazio:{hp:240,sp:5.6,dm:1.9,pw:'furacao'},guardiao:{hp:185,sp:5.35,dm:1.4,pw:'lanca'}};
 const ET=[{h:w=>18+w*9,r:10,v:1.4,d:7,c:1,x:5},{h:w=>10+w*5,r:8,v:2.4,d:5,c:2,x:3},{h:w=>55+w*15,r:16,v:.9,d:14,c:6,x:30},{h:w=>300+w*55,r:26,v:.8,d:20,c:18,x:120},{h:w=>14+w*6,r:11,v:1.9,d:6,c:1,x:12},{h:w=>30+w*8,r:12,v:1.6,d:9,c:2,x:18},{h:w=>70+w*14,r:13,v:.7,d:10,c:2,x:24},{h:w=>5+w*1.2,r:7,v:2.25,d:1.5,c:1,x:2},{h:w=>48+w*9,r:14,v:.48,d:12,c:5,x:18}];
 const GEAR_CATALOG={
  cajado_viajante:{slot:'arma',stats:{damage:.03}},

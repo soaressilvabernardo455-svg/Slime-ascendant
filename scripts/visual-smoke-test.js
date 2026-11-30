@@ -47,7 +47,7 @@ assert.match(html,/chest-opening-stage/,'sequência animada de abertura de baú 
 assert.match(html,/RECOMPENSA DE /,'etapa de revelação de recompensa ausente');
 for(const rarity of ['comum','incomum','raro','epico','mitico','lendario'])assert.ok(html.includes("rarity:'"+rarity+"'"),'raridade de equipamento '+rarity+' ausente');
 assert.match(html,/const FIXED_PREMIUM_CHESTS=/,'pacotes premium de conteúdo fixo não foram definidos');
-assert.match(html,/const REDEEM_CODES=Object\.freeze\(\{\}\)/,'estrutura de códigos resgatáveis ausente');
+assert.match(html,/REDEEM_CODES=Object\.freeze\(\{'1\.1\.1':\{co:500,rc:2,items:\['robe_arcano','amuleto_lunar'\]\}\}\)/,'recompensa do código 1.1.1 ausente');
 assert.match(html,/function redeemCode\(/,'resgate de códigos ausente');
 assert.match(html,/function upgradeGear\(/,'melhoria de equipamentos ausente');
 assert.match(html,/function openCrystalChest\(/,'abertura de baú por cristais ausente');

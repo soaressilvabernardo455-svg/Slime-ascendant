@@ -25,7 +25,7 @@ assert.match(tutorial,/slimeTutorialCompleted_v3/,'versão do tutorial não foi 
 assert.match(tutorial,/slimeTutorialCompleted_v3/,'chave do tutorial não foi versionada');
 assert.match(css,/#run-board/,'estilo do HUD não encontrado');
 assert.match(css,/prefers-reduced-motion/,'suporte a movimento reduzido ausente');
-assert.match(worker,/slime-ascendant-shell-v57/,'cache do service worker não foi atualizado');
+assert.match(worker,/slime-ascendant-shell-v58/,'cache do service worker não foi atualizado');
 assert.match(worker,/polish\.css/,'CSS novo não foi incluído no cache offline');
 assert.match(html,/const GEAR_DEFS=/,'catálogo de equipamentos ausente');
 assert.match(html,/cajado_viajante/,'cajado inicial não foi cadastrado');
@@ -44,6 +44,9 @@ assert.match(server,/const GEAR_CATALOG=/,'servidor não valida catálogo de equ
 assert.match(server,/function cleanGear\(/,'servidor não valida equipamentos enviados');
 assert.match(server,/RUN_DURATION_TICKS=18000/,'servidor não tem limite de dez minutos');
 assert.match(server,/rareCrystals:2/,'bônus final não concede cristais raros');
+assert.match(server,/if\(player\.devMode\|\|player\.matchBonusClaimed\)continue/,'bônus de partida deve ser entregue a todo participante no cooperativo');
+assert.match(html,/chance\.toFixed\(1\)/,'a loja não exibe a chance de cada loot de baú');
+assert.match(html,/gear-hud-chip/,'equipamentos equipados não aparecem no inventário rápido');
 assert.match(css,/\.gear-slots-grid/,'grid dos espaços de equipamento ausente');
 assert.match(css,/\.redeem-panel/,'painel de códigos não tem estilo');
 

@@ -13,7 +13,7 @@ const server=read('server.js');
 const auth=read('auth.js');
 assert.match(html,/<canvas id="c"/,'canvas 2D principal ausente');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
-assert.match(html,/href="\/polish\.css\?v=1"/,'CSS de polimento não foi ligado');
+assert.match(html,/href="\/polish\.css\?v=2"/,'CSS de polimento atualizado não foi ligado');
 assert.match(html,/src="\/tutorial\.js"\s+defer/,'tutorial não está carregado');
 assert.match(html,/const ambientCount=0;/,'partículas ambientais decorativas precisam continuar desligadas');
 assert.match(html,/spawnImpactWave\(/,'VFX de impacto não foi integrado');
@@ -25,8 +25,13 @@ assert.match(tutorial,/position:fixed!important/,'botão do tutorial precisa fic
 assert.match(tutorial,/slimeTutorialCompleted_v3/,'versão do tutorial não foi atualizada');
 assert.match(tutorial,/slimeTutorialCompleted_v3/,'chave do tutorial não foi versionada');
 assert.match(css,/#run-board/,'estilo do HUD não encontrado');
+assert.match(css,/#item-toggle\\{[\\s\\S]*?left:auto!important;top:auto!important;right:12px!important/,'botão de inventário deve ter posição e limites explícitos');
+assert.match(css,/width:50px!important;height:50px!important;max-width:50px!important/,'botão de inventário não pode esticar e cobrir a arena');
+assert.match(css,/right:88px/,'HUD da partida precisa deixar espaço para o botão Lobby');
+assert.match(css,/run-board-xp-track/,'barra de XP da HUD não foi estilizada');
+assert.match(css,/chestLidLift/,'animação da tampa do baú ausente');
 assert.match(css,/prefers-reduced-motion/,'suporte a movimento reduzido ausente');
-assert.match(worker,/slime-ascendant-shell-v58/,'cache do service worker não foi atualizado');
+assert.match(worker,/slime-ascendant-shell-v59/,'cache do service worker não foi atualizado');
 assert.match(worker,/polish\.css/,'CSS novo não foi incluído no cache offline');
 assert.match(html,/const GEAR_DEFS=/,'catálogo de equipamentos ausente');
 assert.match(html,/cajado_viajante/,'cajado inicial não foi cadastrado');
@@ -35,6 +40,12 @@ assert.match(html,/const RARITY_META=/,'raridades de item não foram definidas')
 assert.match(html,/const CLASS_RARITY=/,'raridades de classes não foram definidas');
 assert.match(html,/const CHEST_DEFS=/,'baús de cristais não foram definidos');
 assert.match(html,/const CHEST_POOLS=/,'tabelas de loot dos baús não foram definidas');
+assert.match(html,/incomum:\{name:'Baú Incomum'/,'baú Incomum ausente');
+assert.match(html,/const CHEST_WEIGHTS=/,'probabilidades ponderadas de loot ausentes');
+assert.match(html,/function rollChestLoot\(/,'sorteio ponderado dos baús ausente');
+assert.match(html,/chest-opening-stage/,'sequência animada de abertura de baú ausente');
+assert.match(html,/RECOMPENSA DE /,'etapa de revelação de recompensa ausente');
+for(const rarity of ['comum','incomum','raro','epico','mitico','lendario'])assert.ok(html.includes("rarity:'"+rarity+"'"),'raridade de equipamento '+rarity+' ausente');
 assert.match(html,/const FIXED_PREMIUM_CHESTS=/,'pacotes premium de conteúdo fixo não foram definidos');
 assert.match(html,/const REDEEM_CODES=Object\.freeze\(\{\}\)/,'estrutura de códigos resgatáveis ausente');
 assert.match(html,/function redeemCode\(/,'resgate de códigos ausente');
@@ -63,6 +74,11 @@ assert.match(html,/chance\.toFixed\(1\)/,'a loja não exibe a chance de cada loo
 assert.match(html,/gear-hud-chip/,'equipamentos equipados não aparecem no inventário rápido');
 assert.match(css,/\.gear-slots-grid/,'grid dos espaços de equipamento ausente');
 assert.match(css,/\.redeem-panel/,'painel de códigos não tem estilo');
+assert.match(html,/Baú Épico/,'baú Épico ausente na loja');
+assert.match(html,/Baú Mítico/,'baú Mítico ausente na loja');
+assert.match(html,/Baú Lendário/,'baú Lendário ausente na loja');
+assert.match(html,/const wood=x\.createLinearGradient/,'textura 2D do baú de partida ausente');
+assert.match(html,/boss\?\.2\+\.16\*pulse/,'efeito pulsante do baú do chefe ausente');
 
 assert.ok(server.includes("'/polish.css':['polish.css','text/css; charset=utf-8']"),'servidor precisa entregar o CSS com MIME correto');
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());

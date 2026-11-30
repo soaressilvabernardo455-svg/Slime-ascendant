@@ -59,6 +59,13 @@ jobs:
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: android-app/android
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk slime-ascendent.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: slime-ascendant-apk
+          path: android-app/slime-ascendent.apk
+          if-no-files-found: error
+          retention-days: 14
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}

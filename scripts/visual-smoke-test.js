@@ -77,8 +77,8 @@ assert.match(css,/\.redeem-panel/,'painel de códigos não tem estilo');
 assert.match(html,/Baú Épico/,'baú Épico ausente na loja');
 assert.match(html,/Baú Mítico/,'baú Mítico ausente na loja');
 assert.match(html,/Baú Lendário/,'baú Lendário ausente na loja');
-assert.match(html,/const body=x\\.createLinearGradient/,'textura 2D do baú de partida ausente');
-assert.match(html,/if\(boss\)\{x\.globalAlpha=\.2\+\.16\*pulse/,'efeito pulsante do baú do chefe ausente');
+assert.ok(html.includes('const body=x.createLinearGradient'),'textura 2D do baú de partida ausente');
+assert.ok(html.includes('if(boss){x.globalAlpha=.2+.16*pulse'),'efeito pulsante do baú do chefe ausente');
 
 assert.ok(server.includes("'/polish.css':['polish.css','text/css; charset=utf-8']"),'servidor precisa entregar o CSS com MIME correto');
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());

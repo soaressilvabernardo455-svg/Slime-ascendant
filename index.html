@@ -2004,7 +2004,7 @@ function offlinePlayer(){
 function offlineMaxedCount(values){return Object.values(values||{}).filter(value=>Number(value)>=5).length}
 function offlineProgressionPool(p){
  const op=Object.keys(p.pw).filter(k=>p.pw[k]>0).length,os=Object.keys(p.ps).filter(k=>p.ps[k]>0).length,maxed=offlineMaxedCount(p.pw),unlimited=!!(p.devMode&&p.devFlags&&p.devFlags.run);
- const powers=['proj','orb','nova','raio','aura','chuva','meteoro','lanca','corrente','espinhos','furacao'].filter(k=>{const owner=CLASS_POWER_OWNER[k];if(owner&&p.cls!==owner)return false;const n=p.pw[k]||0;return (n<5||unlimited)&&!(n===4&&maxed>=3&&!unlimited)&&(n>0||op<5||unlimited)}).map(k=>'p:'+k);
+ const powers=['proj','orb','nova','raio','aura','chuva','meteoro','lanca','corrente','espinhos','furacao'].filter(k=>{const owner=CLASS_POWER_OWNER[k];if(owner&&p.cls!==owner)return false;const n=p.pw[k]||0;return (n<5||unlimited)&&!(n===4&&maxed>=3&&!unlimited)&&(n>0||op<3||unlimited)}).map(k=>'p:'+k);
  const passives=['vida','dano','vel','recarga','ima','regen','xp','armadura','crit','sorte'].filter(k=>{const n=p.ps[k]||0;return n<5||unlimited ? (n>0||os<5||unlimited):false}).map(k=>'s:'+k);
  return [...powers,...passives];
 }
@@ -2019,7 +2019,7 @@ function offlinePick(i){
  if(p.chType==='reward'){if(o==='r:coins'){if(!(p.devFlags&&p.devFlags.coins))p.co+=500}else if(o==='r:crystals'){if(!(p.devFlags&&p.devFlags.crystals))p.cr+=25}else return;p.buildRewardClaimed=true;p.ch=null;p.chType='';if(p.xp>=p.nx)offlineLevel(p);offlineTick();return}
  const k=o.slice(2);if(o[0]==='p'&&CLASS_POWER_OWNER[k]&&CLASS_POWER_OWNER[k]!==p.cls)return;const values=o[0]==='p'?p.pw:p.ps,owned=Object.keys(values).filter(a=>(values[a]||0)>0),unlimited=!!(p.devMode&&p.devFlags&&p.devFlags.run);
  if(!unlimited&&values[k]>=5)return;
- if(o[0]==='p'){if(!unlimited&&values[k]===4&&offlineMaxedCount(p.pw)>=3)return;if(!(values[k]>0)&&owned.length>=5&&!unlimited)return;values[k]=(values[k]||0)+1}
+ if(o[0]==='p'){if(!unlimited&&values[k]===4&&offlineMaxedCount(p.pw)>=3)return;if(!(values[k]>0)&&owned.length>=(o[0]==='p'?3:5)&&!unlimited)return;values[k]=(values[k]||0)+1}
  else{if(!(values[k]>0)&&owned.length>=5&&!unlimited)return;values[k]=(values[k]||0)+1;if(k==='vida'){const add=OCLS[p.cls].hp*.2;p.mh+=add;p.hp+=add}}
  p.ch=null;p.chType='';if(!offlineMaybeBuildReward(p)&&p.xp>=p.nx)offlineLevel(p);offlineTick();
 }

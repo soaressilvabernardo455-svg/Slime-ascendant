@@ -852,7 +852,7 @@ const STORE_CLASSES=[['Colosso Solar','Classe exclusiva · força solar e resist
 const UPG={vida:['Vida','+10% de vida máxima por nível'],dano:['Dano','+8% de dano por nível'],vel:['Velocidade','+4% de velocidade por nível'],moeda:['Moedas','+10% de moedas por nível']};
 function permanentUpgradeTotal(k,level){const total={vida:level*10,dano:level*8,vel:level*4,moeda:level*10}[k]||0;const unit={vida:'vida máxima',dano:'dano',vel:'velocidade',moeda:'moedas'}[k]||k;return '+'+total+'% de '+unit+' no total ('+({vida:10,dano:8,vel:4,moeda:10}[k]||0)+'% por compra)'}
 const CLASS_INFO={normal:'Equilibrado e fácil de dominar',mago:'Magia e dano à distância',cavaleiro:'Resistente e feito para a linha de frente',necromante:'Energia sombria e explosões',curandeiro:'Suporte e recuperação de vida',arqueiro:'Ataques rápidos e perfurantes',colosso:'Força solar, alta resistência e meteoros em área',vazio:'Poder sombrio extremo e furacões destrutivos',guardiao:'Classe VIP · lanças astrais perfurantes e defesa sólida'};
-const CLASS_RARITY={normal:'comum',arqueiro:'incomum',curandeiro:'incomum',mago:'raro',cavaleiro:'raro',necromante:'epico',colosso:'mitico',vazio:'lendario',guardiao:'lendario'};
+
 const MAP_INFO=['Campos verdes, ruínas e flores brilhantes','Dunas douradas e formações rochosas','Gelo azul, neve e cristais','Pedras vulcânicas e rios de lava'];
 const ucost=l=>Math.round(220*Math.pow(l+1,1.42)),W8=[4,8,10,12,12,12,12,10];
 const dk=(h,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*f))).toString(16).padStart(2,'0')).join('');

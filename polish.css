@@ -183,3 +183,12 @@ input,select,textarea{accent-color:#70df91}
  .chest-currency-line{font-size:.59rem}
  .redeem-row{grid-template-columns:1fr}
 }
+
+.rarity-border-incomum{border-color:#86efac77!important}
+.chest-open-spark{width:50px;height:50px;margin:0 auto 5px;display:grid;place-items:center;border-radius:50%;font-size:1.65rem;color:#f6e8a7;background:radial-gradient(circle,#fff5bd44,#eab30810 70%);box-shadow:0 0 25px #facc1544;animation:chestSpark 1.8s ease-in-out infinite}
+.gear-reward-icon{position:relative;width:104px;height:104px;display:grid;place-items:center;margin:8px auto 10px;border-radius:24px;background:radial-gradient(circle,#ffffff20,#ffffff04 72%);border:1px solid #ffffff22;text-shadow:0 4px 18px #ffffff44}
+.gear-reward-card{overflow:hidden}
+.gear-reward-card:before{content:"";position:absolute;inset:-45%;pointer-events:none;background:conic-gradient(from 0deg,transparent,#ffffff0a,transparent,#8ce5a122,transparent);animation:chestRotate 9s linear infinite}
+@keyframes chestSpark{0%,100%{transform:scale(.94);box-shadow:0 0 16px #facc1522}50%{transform:scale(1.06);box-shadow:0 0 28px #facc1566}}
+@keyframes chestRotate{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.chest-open-spark,.gear-reward-card:before{animation:none}}

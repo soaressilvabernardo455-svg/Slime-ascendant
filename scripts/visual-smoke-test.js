@@ -10,6 +10,7 @@ const tutorial=read('tutorial.js');
 const css=read('polish.css');
 const worker=read('sw.js');
 const server=read('server.js');
+const auth=read('auth.js');
 assert.match(html,/<canvas id="c"/,'canvas 2D principal ausente');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
 assert.match(html,/href="\/polish\.css\?v=1"/,'CSS de polimento não foi ligado');

@@ -37,7 +37,7 @@ jobs:
           const root = path.resolve('android/app/src/main/res');
           (async () => {
             // Capacitor's Android resources use the -v4 density folders.
-            for (const [folder, size] of [['mipmap-mdpi-v4',48],['mipmap-hdpi-v4',72],['mipmap-xhdpi-v4',96],['mipmap-xxhdpi-v4',144],['mipmap-xxxhdpi-v4',192]]) {
+            for (const [folder, size] of [['mipmap-mdpi',48],['mipmap-hdpi',72],['mipmap-xhdpi',96],['mipmap-xxhdpi',144],['mipmap-xxxhdpi',192]]) {
               const dir = path.join(root, folder);
               fs.mkdirSync(dir, { recursive: true });
               for (const name of ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']) {

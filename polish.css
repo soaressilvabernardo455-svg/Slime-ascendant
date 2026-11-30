@@ -125,3 +125,61 @@ input,select,textarea{accent-color:#70df91}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Mega update: raridade, baús e arsenal */
+.rarity-comum{color:#d1d5db!important}
+.rarity-incomum{color:#86efac!important}
+.rarity-raro{color:#60a5fa!important}
+.rarity-epico{color:#c084fc!important}
+.rarity-mitico{color:#fb7185!important}
+.rarity-lendario{color:#fbbf24!important;text-shadow:0 0 10px #fbbf2433}
+.class-rarity{display:inline-flex;align-self:flex-start;width:max-content;padding:3px 6px;border:1px solid currentColor;border-radius:999px;background:#06140dbb;font-size:.49rem!important;font-weight:950;letter-spacing:.08em}
+.gear-slots-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:2px 0 6px}
+.gear-slot{min-width:0;display:flex;flex-direction:column;gap:4px;padding:9px 7px;border-radius:12px;background:linear-gradient(145deg,#183725,#0a1a11);border:1px solid #80c89544;text-align:left}
+.gear-slot small{font-size:.52rem;font-weight:950;letter-spacing:.1em;color:#9ec9aa}
+.gear-slot b{font-size:.68rem;line-height:1.2;color:#f1fff3;overflow-wrap:anywhere}
+.gear-slot em{font-size:.54rem;font-style:normal;color:#a7f3b8}
+.gear-empty{grid-column:1/-1;padding:15px;border:1px dashed #8ce5a155;border-radius:14px;background:#07170f;color:#bad5c1;font-size:.72rem;line-height:1.5}
+.gear-card{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;padding:10px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#173223,#0a170f);box-shadow:0 8px 20px #0005,inset 0 1px #ffffff0a}
+.gear-card-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff20;font-size:1.45rem}
+.gear-card-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.gear-card-copy>b{font-size:.77rem;color:#f3fff5;overflow-wrap:anywhere}
+.gear-card-copy small{font-size:.62rem;line-height:1.35;color:#bfd8c5}
+.gear-card-copy .gear-card-rarity{font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.gear-card-copy em{font-size:.57rem;font-style:normal;color:#a7f3b8;font-weight:850}
+.gear-card-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gear-card-actions button{min-height:37px;padding:7px 8px;border-radius:10px;font-size:.65rem;font-weight:900}
+.gear-action{background:linear-gradient(130deg,#285d3b,#143522);border:1px solid #8ce5a177;color:#effff2}
+.gear-upgrade{background:linear-gradient(130deg,#514026,#292012);border:1px solid #e9c77b77;color:#ffedc2}
+.gear-card-actions button:disabled{opacity:.45;filter:saturate(.5)}
+.gear-legacy{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:12px;background:#101f16;border:1px dashed #739b7b66}
+.gear-legacy b{font-size:.7rem;color:#e3f7e8}.gear-legacy small{font-size:.6rem;color:#abc9b2;line-height:1.4}.gear-legacy span{font-size:.62rem;color:#c9f4d2}
+.chest-currency-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;grid-column:1/-1;padding:9px 10px;border-radius:12px;background:#07170f;border:1px solid #8ce5a133;color:#bfe8c8;font-size:.65rem}
+.chest-currency-line b{color:#fff}
+.chest-store-card{border-width:1px;border-style:solid}
+.rarity-border-comum{border-color:#cbd5e155!important}
+.rarity-border-raro{border-color:#60a5fa88!important}
+.rarity-border-epico{border-color:#c084fc88!important}
+.rarity-border-mitico{border-color:#fb718588!important;box-shadow:0 8px 24px #fb71851a}
+.rarity-border-lendario{border-color:#fbbf2488!important;box-shadow:0 8px 24px #fbbf241c}
+.redeem-panel{grid-column:1/-1;padding:12px;border-radius:15px;background:linear-gradient(145deg,#152d1e,#09170f);border:1px solid #8ce5a155;display:flex;flex-direction:column;gap:8px}
+.redeem-panel p{margin:0;color:#c8dfce;font-size:.7rem;line-height:1.45}
+.redeem-panel small{font-size:.58rem;color:#91b39b}
+.redeem-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.redeem-row input{min-width:0;background:#06120b;border:1px solid #7eaa86;color:#f1fff3;text-transform:uppercase}
+.redeem-row button{min-height:42px;background:linear-gradient(120deg,#8cf0a5,#299c53);color:#062412;border:1px solid #bdffd0;font-weight:950}
+.gear-reward-card{position:relative;width:min(92vw,370px);padding:23px 19px;border:1px solid #8ce5a177;border-radius:22px;background:radial-gradient(circle at 50% 15%,#2c5e3d99,transparent 46%),linear-gradient(155deg,#142c1d,#07120c);box-shadow:0 22px 65px #000d;text-align:center;color:#effff2}
+.gear-reward-card>small{font-weight:950;letter-spacing:.16em;color:#9cf2b0}
+.gear-reward-card h2{margin:8px 0;font-size:1.25rem}
+.gear-reward-icon{font-size:3rem;margin:10px auto;filter:drop-shadow(0 0 14px #ffffff33)}
+.gear-reward-card>b{display:block;font-size:1.08rem}
+.gear-reward-card>p{color:#c5dec9;font-size:.78rem;line-height:1.5}
+.gear-reward-card>button{width:100%;margin-top:15px;min-height:44px;border-radius:12px;background:linear-gradient(120deg,#8cf0a5,#299c53);color:#062412;border:1px solid #bdffd0;font-weight:950}
+@media(max-width:620px){
+ .gear-slots-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gear-slot{padding:8px 7px}
+ .gear-card{gap:8px;padding:9px}
+ .chest-currency-line{font-size:.59rem}
+ .redeem-row{grid-template-columns:1fr}
+}

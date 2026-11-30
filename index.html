@@ -1420,7 +1420,7 @@ function lobby(){
  ti.innerHTML='<div class="section-intro"><span>ARSENAL DO AVENTUREIRO</span><h2>Equipamentos</h2><p>Os equipamentos vêm dos baús. Equipe peças por espaço e use cópias extras para aprimorá-las até o nível 5.</p></div>';
  const equippedNow=equippedGearPayload();
  const slotsRow=document.createElement('div');slotsRow.className='gear-slots-grid';
- Object.entries(GEAR_SLOTS).forEach(([slot,label])=>{const id=equippedNow[slot]?.id,def=id&&GEAR_DEFS[id],card=document.createElement('div');card.className='gear-slot';card.innerHTML='<small>'+label.toUpperCase()+'</small><b>'+(def?def.name:'Vazio')+'</b><em>'+(def?'NÍVEL '+equippedNow[slot].level:'Sem equipamento')+'</em>';ti.appendChild(card);if(!slotsRow.childElementCount){}});
+ Object.entries(GEAR_SLOTS).forEach(([slot,label])=>{const id=equippedNow[slot]?.id,def=id&&GEAR_DEFS[id],card=document.createElement('div');card.className='gear-slot';card.innerHTML='<small>'+label.toUpperCase()+'</small><b>'+(def?def.name:'Vazio')+'</b><em>'+(def?'NÍVEL '+equippedNow[slot].level:'Sem equipamento')+'</em>';slotsRow.appendChild(card);});
  ti.appendChild(slotsRow);
  const ownedIds=Object.keys(GEAR_DEFS).filter(id=>gearOwned(id)>0).sort((a,b)=>(RARITY_META[GEAR_DEFS[b].rarity]?.rank||0)-(RARITY_META[GEAR_DEFS[a].rarity]?.rank||0));
  if(!ownedIds.length){const empty=document.createElement('div');empty.className='gear-empty';empty.textContent='Seu arsenal ainda está vazio. Abra um Baú Comum ou Raro na Loja para encontrar o primeiro equipamento.';ti.appendChild(empty)}

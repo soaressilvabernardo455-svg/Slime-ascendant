@@ -36,13 +36,24 @@ jobs:
           const source = path.resolve('../icon.svg');
           const root = path.resolve('android/app/src/main/res');
           (async () => {
-            for (const [folder, size] of [['mipmap-mdpi',48],['mipmap-hdpi',72],['mipmap-xhdpi',96],['mipmap-xxhdpi',144],['mipmap-xxxhdpi',192]]) {
+            // Capacitor's Android resources use the -v4 density folders.
+            for (const [folder, size] of [['mipmap-mdpi-v4',48],['mipmap-hdpi-v4',72],['mipmap-xhdpi-v4',96],['mipmap-xxhdpi-v4',144],['mipmap-xxxhdpi-v4',192]]) {
               const dir = path.join(root, folder);
               fs.mkdirSync(dir, { recursive: true });
               for (const name of ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']) {
                 await sharp(source).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, name));
               }
             }
+            // Replace the default Capacitor robot in Android adaptive launcher icons.
+            const adaptiveDir = path.join(root, 'mipmap-anydpi-v26');
+            fs.mkdirSync(adaptiveDir, { recursive: true });
+            const adaptive = `<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background" />
+            <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>`;
+            fs.writeFileSync(path.join(adaptiveDir, 'ic_launcher.xml'), adaptive);
+            fs.writeFileSync(path.join(adaptiveDir, 'ic_launcher_round.xml'), adaptive);
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
       - run: chmod +x gradlew && ./gradlew assembleDebug

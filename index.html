@@ -761,7 +761,7 @@ function addGearLoot(id){
  return true;
 }
 function redeemCode(raw){
- const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,32);
+ const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9.-]/g,'').slice(0,32);
  if(!code){toast('Digite um código.');return}
  const reward=REDEEM_CODES[code];
  if(!reward){toast('Código inválido ou ainda não cadastrado.');return}

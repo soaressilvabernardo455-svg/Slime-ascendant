@@ -717,13 +717,18 @@ const CHEST_WEIGHTS={
  incomum:{botas_cacador:65,luvas_runicas:25,robe_arcano:10},
  raro:{luvas_runicas:45,robe_arcano:35,amuleto_lunar:15,cajado_solar:5}
 };
-// Baús pagos mostram conteúdo fixo, sem sorteio ou probabilidades.
+// Todos os baús usam sorteio ponderado; nenhum equipamento é garantido.
 const FIXED_PREMIUM_CHESTS={
- epico:{name:'Baú Épico',rarity:'epico',price:'Compra futura',items:['robe_arcano','amuleto_lunar'],coins:500},
- mitico:{name:'Baú Mítico',rarity:'mitico',price:'Compra futura',items:['armadura_draconica','cajado_solar'],coins:1200},
- lendario:{name:'Baú Lendário',rarity:'lendario',price:'Compra futura',items:['cetro_celestial','tomo_vazio'],coins:2500}
+ epico:{name:'Baú Épico',rarity:'epico',price:'Compra futura',coins:500},
+ mitico:{name:'Baú Mítico',rarity:'mitico',price:'Compra futura',coins:1200},
+ lendario:{name:'Baú Lendário',rarity:'lendario',price:'Compra futura',coins:2500}
 };
-const REDEEM_CODES=Object.freeze({'1.1.1':{co:500,rc:2,items:['robe_arcano','amuleto_lunar']}});
+const CHEST_WEIGHTS_PREMIUM={
+ epico:{robe_arcano:45,amuleto_lunar:35,cajado_solar:20},
+ mitico:{armadura_draconica:55,cajado_solar:25,robe_arcano:15,amuleto_lunar:5},
+ lendario:{cetro_celestial:45,tomo_vazio:35,armadura_draconica:15,cajado_solar:5}
+};
+const REDEEM_CODES=Object.freeze({'1.1.1':{co:500,rc:2,chest:'epico'}});
 function rarityLabel(key){return RARITY_META[key]?.label||'Comum'}
 function rarityColor(key){return RARITY_META[key]?.color||'#cbd5e1'}
 function equippedGearPayload(){
@@ -765,9 +770,18 @@ function redeemCode(raw){
  if(reward.co)SV.co+=Math.max(0,Math.floor(reward.co));
  if(reward.cr)SV.cr+=Math.max(0,Math.floor(reward.cr));
  if(reward.rc)SV.rc+=Math.max(0,Math.floor(reward.rc));
+ let chestReward=null;
+ if(reward.chest&&FIXED_PREMIUM_CHESTS[reward.chest]){
+  const weights=CHEST_WEIGHTS_PREMIUM[reward.chest]||{},entries=Object.entries(weights).filter(([id,w])=>GEAR_DEFS[id]&&Number(w)>0),total=entries.reduce((sum,[,w])=>sum+Number(w),0);
+  let roll=Math.random()*total,lootId=entries[entries.length-1]?.[0];
+  for(const [id,w] of entries){roll-=Number(w);if(roll<0){lootId=id;break}}
+  if(lootId&&addGearLoot(lootId))chestReward={item:GEAR_DEFS[lootId],type:reward.chest};
+ }
  if(Array.isArray(reward.items))reward.items.forEach(addGearLoot);
  if(reward.vip)SV.vip=true;
- SV.redeemedCodes.push(code);save();lobby();toast('Código resgatado com sucesso!');
+ SV.redeemedCodes.push(code);save();lobby();
+ if(chestReward)showChestReward(chestReward.item,chestReward.type);
+ toast('Código resgatado! Baú aberto com recompensa aleatória.');
 }
 function upgradeGear(id){
  const def=GEAR_DEFS[id],level=Math.max(1,Math.min(5,Math.floor(Number(SV.gearLevels?.[id])||1))),copies=gearOwned(id),cost=level*350;
@@ -782,7 +796,7 @@ function toggleGear(id){
  SV.equipped[slot]=id;save();lobby();toast(def.name+' equipado!');
 }
 function rollChestLoot(type){
- const weights=CHEST_WEIGHTS[type]||{},entries=Object.entries(weights).filter(([id,weight])=>GEAR_DEFS[id]&&Number(weight)>0);
+ const weights=CHEST_WEIGHTS[type]||CHEST_WEIGHTS_PREMIUM[type]||{},entries=Object.entries(weights).filter(([id,weight])=>GEAR_DEFS[id]&&Number(weight)>0);
  const total=entries.reduce((sum,[,weight])=>sum+Number(weight),0);
  if(!total)return null;
  let roll=Math.random()*total;
@@ -1487,8 +1501,8 @@ function lobby(){
  '<div class="chest-currency-line"><span>💎 Cristais comuns: <b>'+SV.cr+'</b></span><span>💠 Cristais raros: <b>'+SV.rc+'</b></span></div>'+
  Object.entries(CHEST_DEFS).map(([key,chest])=>{const pool=CHEST_POOLS[key]||[],weights=CHEST_WEIGHTS[key]||{},total=Object.values(weights).reduce((sum,n)=>sum+n,0),loot=pool.map(id=>{const chance=((weights[id]||0)/(total||1))*100;return GEAR_DEFS[id].name+' ('+chance.toFixed(1).replace('.',',')+'%)'}).join(' · ');return '<article class="store-card chest-store-card rarity-border-'+chest.rarity+'"><span class="store-symbol">'+(key==='comum'?'🧰':key==='incomum'?'🎁':'💠')+'</span><b>'+chest.name+'</b><em class="rarity-'+chest.rarity+'">'+rarityLabel(chest.rarity)+'</em><small>'+chest.desc+'</small><small>Probabilidades: '+loot+'</small><button type="button" data-chest-buy="'+key+'" '+(Number(SV[chest.currency]||0)<chest.cost?'disabled':'')+'>Abrir · '+chest.cost+' '+(chest.currency==='cr'?'cristais comuns':'cristais raros')+'</button></article>'}).join('')+
  '<div class="store-section-title">BAÚS ÉPICO, MÍTICO E LENDÁRIO</div>'+
- Object.entries(FIXED_PREMIUM_CHESTS).map(([key,chest])=>'<article class="store-card chest-store-card rarity-border-'+key+'"><span class="store-symbol">'+(key==='epico'?'🔮':key==='mitico'?'🌌':'👑')+'</span><b>'+chest.name+'</b><em class="rarity-'+key+'">'+rarityLabel(key)+'</em><small>Conteúdo garantido: '+chest.items.map(id=>GEAR_DEFS[id].name).join(' + ')+'</small><small>+ '+chest.coins.toLocaleString('pt-BR')+' moedas. Sem sorteio.</small><button type="button" disabled>Compra direta ainda não configurada</button></article>').join('')+
- '<div class="store-note">Os baús Épico, Mítico e Lendário mostram o conteúdo garantido. A compra real permanece desativada nesta versão.</div>'+
+ Object.entries(FIXED_PREMIUM_CHESTS).map(([key,chest])=>{const weights=CHEST_WEIGHTS_PREMIUM[key]||{},total=Object.values(weights).reduce((sum,n)=>sum+n,0),odds=Object.entries(weights).map(([id,w])=>GEAR_DEFS[id].name+' ('+(100*w/total).toFixed(0)+'%)').join(' · ');return '<article class="store-card chest-store-card rarity-border-'+key+'"><span class="store-symbol">'+(key==='epico'?'🔮':key==='mitico'?'🌌':'👑')+'</span><b>'+chest.name+'</b><em class="rarity-'+key+'">'+rarityLabel(key)+'</em><small>Recompensas aleatórias: '+odds+'</small><small>+ '+chest.coins.toLocaleString('pt-BR')+' moedas bônus.</small><button type="button" disabled>Compra direta ainda não configurada</button></article>'}).join('')+
+ '<div class="store-note">Todos os baús sorteiam uma recompensa conforme as probabilidades exibidas. A compra dos baús Épico, Mítico e Lendário permanece desativada nesta versão.</div>'+
  '<div class="store-section-title">RESGATAR CÓDIGO</div>'+
  '<div class="redeem-panel"><p>Digite um código de recompensa. Os códigos serão cadastrados quando você me enviar os valores.</p><div class="redeem-row"><input id="redeem-code-input" type="text" maxlength="32" placeholder="Digite seu código" autocomplete="off" autocapitalize="characters"><button id="redeem-code-btn" type="button">Resgatar</button></div><small>Um código só pode ser usado uma vez por perfil.</small></div>'
  );

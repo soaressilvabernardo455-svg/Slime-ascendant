@@ -761,12 +761,15 @@ function addGearLoot(id){
  return true;
 }
 function redeemCode(raw){
- const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9.-]/g,'').slice(0,32);
- if(!code){toast('Digite um código.');return}
+ const typedCode=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9.-]/g,'').slice(0,32);
+ if(!typedCode){toast('Digite um código.');return}
+ // Aceita o código com ou sem pontuação: 1.1.1, 111 ou 1-1-1.
+ const compactCode=typedCode.replace(/[^A-Z0-9]/g,'');
+ const code=Object.keys(REDEEM_CODES).find(key=>key===typedCode||key.replace(/[^A-Z0-9]/g,'')===compactCode)||typedCode;
  const reward=REDEEM_CODES[code];
- if(!reward){toast('Código inválido ou ainda não cadastrado.');return}
+ if(!reward){toast('Código inválido ou ainda não cadastrado. Confira o código e tente novamente.');return}
  if(!Array.isArray(SV.redeemedCodes))SV.redeemedCodes=[];
- if(SV.redeemedCodes.includes(code)){toast('Esse código já foi resgatado neste perfil.');return}
+ if(SV.redeemedCodes.some(saved=>String(saved).replace(/[^A-Z0-9]/gi,'').toUpperCase()===compactCode)){toast('Esse código já foi resgatado neste perfil.');return}
  if(reward.co)SV.co+=Math.max(0,Math.floor(reward.co));
  if(reward.cr)SV.cr+=Math.max(0,Math.floor(reward.cr));
  if(reward.rc)SV.rc+=Math.max(0,Math.floor(reward.rc));

@@ -62,6 +62,11 @@ assert.match(server,/colosso:\{hp:200/,'servidor não reconhece a classe Colosso
 assert.match(server,/vazio:\{hp:240/,'servidor não reconhece a classe Vazio');
 assert.match(server,/guardiao:\{hp:185/,'servidor não reconhece a classe Guardião');
 assert.match(server,/CLASS_MAIN_POWER=\{[^}]*colosso:'meteoro',vazio:'furacao',guardiao:'lanca'/,'poderes principais das três classes novas não estão sincronizados');
+assert.match(server,/ownedP<3/,'online deve limitar a três poderes');
+assert.match(server,/ownedS<5/,'online deve permitir cinco melhorias passivas');
+assert.match(server,/owned\.length>=\(o\[0\]==='p'\?3:5\)/,'online deve validar os limites de poderes e passivas');
+assert.match(html,/op<3/,'offline deve limitar a três poderes');
+assert.match(html,/owned\.length>=\(o\[0\]==='p'\?3:5\)/,'offline deve validar os limites de poderes e passivas');
 assert.match(auth,/PROGRESS_CLASSES = new Set\(\[[^\]]*'colosso', 'vazio', 'guardiao'/,'a nuvem não preserva as nove classes');
 assert.match(auth,/PROGRESS_GEAR = Object\.freeze/,'lista de equipamentos permitidos na nuvem ausente');
 assert.match(auth,/rc: number\(raw\.rc\), gearInventory, gearLevels, equipped, redeemedCodes/,'API de progresso não persiste cristais raros e equipamentos');

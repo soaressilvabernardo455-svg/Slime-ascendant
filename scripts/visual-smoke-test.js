@@ -39,6 +39,11 @@ assert.match(html,/const REDEEM_CODES=Object\.freeze\(\{\}\)/,'estrutura de cód
 assert.match(html,/function redeemCode\(/,'resgate de códigos ausente');
 assert.match(html,/function upgradeGear\(/,'melhoria de equipamentos ausente');
 assert.match(html,/function openCrystalChest\(/,'abertura de baú por cristais ausente');
+assert.match(html,/function sanitizeSaveBackup\(raw\)/,'sanitização de progresso ausente');
+assert.match(html,/gearInventory,gearLevels,equipped,redeemedCodes/,'salvamento em nuvem não preserva arsenal e códigos');
+assert.match(html,/mergedRareCrystals/,'sincronização de cristais raros ausente');
+assert.match(html,/gearInventory\[id\]=Math\.max\(local\.gearInventory/,'inventário de equipamentos não é mesclado entre dispositivos');
+
 assert.match(html,/Bônus de 10 minutos/,'resumo da recompensa de conclusão ausente');
 assert.match(server,/const GEAR_CATALOG=/,'servidor não valida catálogo de equipamentos');
 assert.match(server,/function cleanGear\(/,'servidor não valida equipamentos enviados');

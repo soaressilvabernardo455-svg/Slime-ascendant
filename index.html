@@ -728,7 +728,7 @@ const CHEST_WEIGHTS_PREMIUM={
  mitico:{armadura_draconica:55,cajado_solar:25,robe_arcano:15,amuleto_lunar:5},
  lendario:{cetro_celestial:45,tomo_vazio:35,armadura_draconica:15,cajado_solar:5}
 };
-const REDEEM_CODES=Object.freeze({'1.1.1':{co:500,rc:2,chest:'epico'}});
+const REDEEM_CODES=Object.freeze({'1.1.1':{co:500,rc:2,chest:'epico'},'ASCENDANT5':{co:1000,rc:1,chest:'raro'}});
 function rarityLabel(key){return RARITY_META[key]?.label||'Comum'}
 function rarityColor(key){return RARITY_META[key]?.color||'#cbd5e1'}
 function equippedGearPayload(){
@@ -774,8 +774,8 @@ function redeemCode(raw){
  if(reward.cr)SV.cr+=Math.max(0,Math.floor(reward.cr));
  if(reward.rc)SV.rc+=Math.max(0,Math.floor(reward.rc));
  let chestReward=null;
- if(reward.chest&&FIXED_PREMIUM_CHESTS[reward.chest]){
-  const weights=CHEST_WEIGHTS_PREMIUM[reward.chest]||{},entries=Object.entries(weights).filter(([id,w])=>GEAR_DEFS[id]&&Number(w)>0),total=entries.reduce((sum,[,w])=>sum+Number(w),0);
+ if(reward.chest&&(FIXED_PREMIUM_CHESTS[reward.chest]||CHEST_DEFS[reward.chest])){
+  const weights=CHEST_WEIGHTS_PREMIUM[reward.chest]||CHEST_WEIGHTS[reward.chest]||{},entries=Object.entries(weights).filter(([id,w])=>GEAR_DEFS[id]&&Number(w)>0),total=entries.reduce((sum,[,w])=>sum+Number(w),0);
   let roll=Math.random()*total,lootId=entries[entries.length-1]?.[0];
   for(const [id,w] of entries){roll-=Number(w);if(roll<0){lootId=id;break}}
   if(lootId&&addGearLoot(lootId))chestReward={item:GEAR_DEFS[lootId],type:reward.chest};

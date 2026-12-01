@@ -12,6 +12,7 @@ const worker=read('sw.js');
 const server=read('server.js');
 const auth=read('auth.js');
 assert.match(html,/<canvas id="c"/,'canvas 2D principal ausente');
+assert.match(html,/const targetFps=SV\.quality===0\?30:SV\.quality===1\?45:60/,'limite de FPS por qualidade ausente');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
 assert.match(html,/href="\/polish\.css\?v=2"/,'CSS de polimento atualizado não foi ligado');
 assert.match(html,/src="\/tutorial\.js"\s+defer/,'tutorial não está carregado');

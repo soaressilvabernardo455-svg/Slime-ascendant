@@ -1266,7 +1266,7 @@ function mkS(ty){
 }
 for(let i=0;i<9;i++)SPR[i]=mkS(i);
 function mon(c,X,Y,ty,t){const k=KS[ty],Z=16*k,s=ER[ty],phase=t*.0045+X*.025+Y*.013,bob=ty==4?Math.sin(t/310+X*.025)*3.2:ty==7?Math.abs(Math.sin(phase*1.8))*3.2:Math.abs(Math.sin(phase))*2.2,squash=Math.sin(phase*2)*.055,w=Z*(1+squash*.65),h=Z*(1-squash*.75);
- c.fillStyle='#0004';c.beginPath();c.ellipse(X,Y+s,s*(.9-bob*.025),s*.3,0,0,7);c.fill();
+ if(SV.quality>0){c.fillStyle='#0004';c.beginPath();c.ellipse(X,Y+s,s*(.9-bob*.025),s*.3,0,0,7);c.fill()}
  const aura=['#fb7185','#c4b5fd','#cbd5e1','#fb7185','#7dd3fc','#e5e7eb','#86efac','#ffffff','#38bdf8'][ty]||'#ffffff';
  if(SV.quality>0){c.save();c.globalAlpha=ty===3?.24:.12;c.fillStyle=aura;c.beginPath();c.ellipse(X,Y-2,s*1.12,s*1.22,0,0,Math.PI*2);c.fill();c.restore()}
  if(ty==8){c.save();c.strokeStyle='#67e8f9';c.globalAlpha=.8;c.lineWidth=2;c.beginPath();c.arc(X,Y,s*1.5+Math.sin(t/130)*3,0,Math.PI*2);c.stroke();if(SV.quality>0){const oa=t/420;c.fillStyle='#a5f3fc';c.beginPath();c.arc(X+Math.cos(oa)*s*1.5,Y+Math.sin(oa)*s*1.5,3,0,Math.PI*2);c.arc(X-Math.cos(oa)*s*1.5,Y-Math.sin(oa)*s*1.5,3,0,Math.PI*2);c.fill()}c.restore()}
@@ -2199,11 +2199,12 @@ let GAME_SAFE_TOP=28;
 function resizeGame(){lastLobbyBgKey='';cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);x.imageSmoothingEnabled=true;const safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-safe-top'));GAME_SAFE_TOP=Math.max(28,Number.isFinite(safe)?safe:0)}
 onresize=resizeGame;resizeGame();
 function resetGameCanvas(){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.shadowBlur=0;x.shadowColor='transparent';x.clearRect(0,0,cv.width,cv.height);x.setTransform(DPR,0,0,DPR,0,0);x.beginPath()}
-const fpsNode=$('fps-indicator');let runBoardSecond=-1,runBoardWave=-1,lastPlayerSnapshot=null,lastBossActive=false;
+const fpsNode=$('fps-indicator');let runBoardSecond=-1,runBoardWave=-1,lastPlayerSnapshot=null,lastBossActive=false,runBoardLastUpdate=0;
 function updateRunBoard(snapshot){
  const board=$('run-board'),active=GAME_STATE==='PLAYING'||GAME_STATE==='GAMEOVER';
  if(board.style.display!==(active?'block':'none'))board.style.display=active?'block':'none';
  if(!active||!snapshot)return;
+ const boardNow=Date.now();if(boardNow-runBoardLastUpdate<120)return;runBoardLastUpdate=boardNow;
  const tick=Math.max(0,Number(snapshot.time)||0),seconds=Math.floor(tick/30),wave=Number(snapshot.w)||1;
  const mm=String(Math.floor(seconds/60)).padStart(2,'0'),ss=String(seconds%60).padStart(2,'0');
  $('run-board-wave').textContent='ONDA '+wave;

@@ -2210,10 +2210,10 @@ function updateRunBoard(snapshot){
 }
 const LEVEL_COLORS=['#fde047','#5eea8a','#38bdf8','#f472b6','#c084fc','#fb923c','#ffffff'];
 function spawnLevelUpBurst(wx,wy,newLevel){
- if(levelParticles.length>150)levelParticles.splice(0,levelParticles.length-100);
+ const count=SV.quality===0?8:SV.quality===1?20:36;
+ trimParticleList(levelParticles,particleLimits().level,count+3);
  levelParticles.push({kind:'ring',x:wx,y:wy,r:14,maxR:128,color:'#fde047',life:28,maxLife:28});
  levelParticles.push({kind:'ring',x:wx,y:wy,r:8,maxR:92,color:'#5eea8a',life:22,maxLife:22});
- const count=SV.quality===0?20:44;
  for(let i=0;i<count;i++){
   const a=i*(Math.PI*2/count)+(Math.random()-.5)*.22,spd=2.4+Math.random()*5.4,ml=24+Math.floor(Math.random()*20);
   levelParticles.push({kind:i%3===0?'star':i%2===0?'orb':'spark',x:wx+Math.cos(a)*8,y:wy+Math.sin(a)*8,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-1.1,r:2.6+Math.random()*3.4,color:LEVEL_COLORS[i%LEVEL_COLORS.length],rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*.28,life:ml,maxLife:ml});
@@ -2221,20 +2221,22 @@ function spawnLevelUpBurst(wx,wy,newLevel){
  levelParticles.push({kind:'text',x:wx,y:wy-34,vy:-1.1,text:'✦ NÍVEL '+newLevel+'!',life:48,maxLife:48});
  playSfx('levelup');haptic([35,30,50]);
 }
+function particleLimits(){return SV.quality===0?{level:70,combat:0}:SV.quality===1?{level:120,combat:90}:{level:170,combat:150}}
+function trimParticleList(list,limit,reserve=0){const excess=list.length+reserve-limit;if(excess>0)list.splice(0,excess)}
 function spawnFloatingText(wx,wy,text,color){
  if(SV.quality===0)return;
- if(levelParticles.length>150)levelParticles.splice(0,levelParticles.length-110);
+ trimParticleList(levelParticles,particleLimits().level,1);
  levelParticles.push({kind:'text',x:wx+(Math.random()-.5)*14,y:wy-22,vy:-1.25,text,color:color||'#ffffff',life:30,maxLife:30});
 }
 function spawnImpactWave(wx,wy,color,size=62){
  if(SV.quality===0)return;
- if(levelParticles.length>150)levelParticles.splice(0,levelParticles.length-110);
+ trimParticleList(levelParticles,particleLimits().level,1);
  levelParticles.push({kind:'ring',x:wx,y:wy,r:7,maxR:size,color,life:19,maxLife:19});
 }
 function spawnCombatSparks(wx,wy,color,count=8){
  if(SV.quality===0)return;
- if(combatParticles.length>130)combatParticles.splice(0,combatParticles.length-90);
  const n=SV.quality===1?Math.max(3,Math.round(count*.72)):count;
+ trimParticleList(combatParticles,particleLimits().combat,n);
  for(let i=0;i<n;i++){
   const a=Math.random()*Math.PI*2,spd=1.8+Math.random()*4.2,ml=13+Math.floor(Math.random()*13);
   const kind=i%3===0?'diamond':i%3===1?'streak':'orb';

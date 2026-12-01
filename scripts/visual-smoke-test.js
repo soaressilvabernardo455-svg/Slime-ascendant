@@ -38,7 +38,7 @@ assert.match(css,/right:88px/,'HUD da partida precisa deixar espaço para o bot�
 assert.match(css,/run-board-xp-track/,'barra de XP da HUD não foi estilizada');
 assert.match(css,/chestLidLift/,'animação da tampa do baú ausente');
 assert.match(css,/prefers-reduced-motion/,'suporte a movimento reduzido ausente');
-assert.match(worker,/slime-ascendant-shell-v60/,'cache do service worker não foi atualizado');
+assert.match(worker,/slime-ascendant-shell-v61/,'cache do service worker não foi atualizado');
 assert.match(worker,/polish\.css/,'CSS novo não foi incluído no cache offline');
 assert.match(html,/const GEAR_DEFS=/,'catálogo de equipamentos ausente');
 assert.match(html,/cajado_viajante/,'cajado inicial não foi cadastrado');

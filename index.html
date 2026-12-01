@@ -2178,7 +2178,7 @@ if('PointerEvent' in window){
 }
 const DEVICE_DPR_CAP=(navigator.deviceMemory&&navigator.deviceMemory<=4)?1.1:1.25;
 const qualityDprCap=()=>SV.quality===0?1:SV.quality===1?DEVICE_DPR_CAP:Math.min(2,DEVICE_DPR_CAP+.5);
-let DPR=Math.min(devicePixelRatio||1,qualityDprCap()),fpsFrames=0,fpsStart=0,lastQuality=0,idleRenderAt=0,currentFps=0,lastLobbyBgKey='';
+let DPR=Math.min(devicePixelRatio||1,qualityDprCap()),fpsFrames=0,fpsStart=0,lastQuality=0,idleRenderAt=0,currentFps=0,lastLobbyBgKey='',lastDrawAt=0;
 let GAME_SAFE_TOP=28;
 function resizeGame(){lastLobbyBgKey='';cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);x.imageSmoothingEnabled=true;const safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-safe-top'));GAME_SAFE_TOP=Math.max(28,Number.isFinite(safe)?safe:0)}
 onresize=resizeGame;resizeGame();
@@ -2315,7 +2315,10 @@ function drawWorldParticles(cx,cy,W,H,map,dt){
  }
 }
 function draw(t){requestAnimationFrame(draw);
- if(document.hidden){fpsStart=0;fpsFrames=0;if(fpsNode)fpsNode.style.display='none';return}
+ if(document.hidden){lastDrawAt=0;fpsStart=0;fpsFrames=0;if(fpsNode)fpsNode.style.display='none';return}
+ const targetFps=SV.quality===0?30:SV.quality===1?45:60;
+ if(lastDrawAt&&t-lastDrawAt<1000/targetFps)return;
+ lastDrawAt=t;
  if(!S){
   if(fpsNode)fpsNode.style.display='none';
   fpsStart=0;fpsFrames=0;

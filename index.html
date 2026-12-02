@@ -582,12 +582,12 @@ button:not(:disabled):active{transform:translateY(1px) scale(.965)}
 .tab-panel{animation:cardRise .24s ease-out both}
 @media(prefers-reduced-motion:reduce){#m.lobby-screen:after,.tab-panel{animation:none!important}button{transition:none!important}}
 
-</style><link rel="stylesheet" href="/polish.css?v=3"></head><body>
+</style><link rel="stylesheet" href="/polish.css?v=4"></head><body>
 <canvas id="c"></canvas><div id="item-hud" aria-label="Itens equipados"></div><button id="item-toggle" type="button" aria-label="Abrir inventário" aria-expanded="false" onclick="toggleItemInventory()"><span class="item-toggle-icon">🎒</span><span id="item-count" class="item-count">0</span></button><div id="fps-indicator" aria-live="off">FPS …</div><div id="ping-indicator" aria-live="off">PING …</div><div id="run-board" aria-live="off"><div class="run-board-top"><b id="run-board-wave">ONDA 1</b><b id="run-board-time">TEMPO 00:00</b></div><div id="run-board-boss">Próximo chefe em 02:30</div><div id="run-board-boss-bar" class="h"><i></i></div><div class="run-board-xp"><div class="run-board-xp-track"><i id="run-board-xp-fill"></i></div><span id="run-board-xp-text">XP 0/100</span><b id="run-board-currency">🪙 0 · 💎 0</b></div><div class="run-board-stats"><span id="run-board-level">NÍVEL 1</span><span id="run-board-health">VIDA 100/100</span><span id="run-board-enemies">INIMIGOS PRÓXIMOS 0</span></div><div class="run-board-health-track" id="run-board-health-track" role="progressbar" aria-label="Vida do jogador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="run-board-health-fill"></i></div></div><button id="ex" aria-label="Voltar ao lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lobby</span></button>
 <div id="m" class="lobby-screen">
  <header class="lobby-top">
   <div class="brand-panel glass">
-   <div class="brand-line"><div class="brand-emblem">✦</div><div class="brand-copy"><div class="brand-title">SLIME ASCENDANT <span class="version-pill">v5.1</span></div><div id="sel" class="brand-subtitle">Slime • Aventureiro</div></div></div>
+   <div class="brand-line"><div class="brand-emblem">✦</div><div class="brand-copy"><div class="brand-title">SLIME ASCENDANT <span class="version-pill">v5.2</span></div><div id="sel" class="brand-subtitle">Slime • Aventureiro</div></div></div>
    <div class="player-chips"><span id="rec">🏆 Recorde: onda 0</span><span id="bal">🪙 0　💎 0</span><span id="streak-chip" class="streak-chip">🔥 0 dias</span><button id="profile-open-btn" type="button" class="profile-chip-btn" aria-label="Abrir perfil e conquistas">🏅 Perfil</button></div>
   </div>
   <div class="account-top glass">
@@ -1058,6 +1058,7 @@ function slime(c,px,py,k,t,moving=false,lookX=0,lookY=0,ascended=false,vip=false
  const hop=moving&&!dead?Math.abs(Math.sin(t/74))*4.5:0,bob=dead?3:(Math.sin(phase)*1.1-hop);
  const squash=dead?-.22:moving?Math.sin(t/74*2)*.06:Math.sin(t/520)*.015,tilt=moving&&!dead?Math.max(-.12,Math.min(.12,lookX*.09)):0;
  c.save();
+ px=Math.round(px*DPR)/DPR;py=Math.round(py*DPR)/DPR;
  c.translate(px,py+bob);if(tilt)c.rotate(tilt);c.scale(1.04*(1+squash)*(attacking?1.04:1),.98*(1-squash)*(attacking?.97:1));
  // Sombra e base espalhada: o corpo é largo, baixo e irregular, não uma esfera.
  c.fillStyle='#0005';c.beginPath();c.ellipse(0,5+hop*.6,25-hop*.4,5.5-hop*.15,0,0,Math.PI*2);c.fill();
@@ -1273,7 +1274,9 @@ function mon(c,X,Y,ty,t){const k=KS[ty],Z=16*k,s=ER[ty],phase=t*.0045+X*.025+Y*.
  if(ty==3){c.fillStyle='#be123c33';c.beginPath();c.arc(X,Y,s*(1.3+Math.sin(t/200)*.08),0,7);c.fill()}
  if(ty==1){const fl=Math.sin(t/55)*7.5;c.fillStyle='#4c1d95';c.strokeStyle='#1e1033';c.lineWidth=2;
   [-1,1].forEach(d=>{c.beginPath();c.moveTo(X+d*6,Y-4);c.lineTo(X+d*28,Y-16+fl);c.lineTo(X+d*22,Y-2);c.lineTo(X+d*17,Y+4);c.lineTo(X+d*12,Y-1);c.lineTo(X+d*6,Y+6);c.closePath();c.fill();c.stroke()})}
- c.imageSmoothingEnabled=true;c.drawImage(SPR[ty],Math.round(X-w/2),Math.round(Y+s-h-bob-(ty==4?5:0)),Math.round(w),Math.round(h))}
+ c.imageSmoothingEnabled=true;
+ const sx=Math.round((X-w/2)*DPR)/DPR,sy=Math.round((Y+s-h-bob-(ty==4?5:0))*DPR)/DPR;
+ c.drawImage(SPR[ty],sx,sy,Math.round(w*DPR)/DPR,Math.round(h*DPR)/DPR)}
 
 function drawBiomeLandmark(X,Y,map,h,ctx=x){
  ctx.save();ctx.translate(X,Y);const sc=.78+(h%4)*.075;ctx.scale(sc,sc);
@@ -1401,7 +1404,7 @@ let groundCacheCanvas=null,groundCacheCtx=null,groundCacheX=0,groundCacheY=0,gro
 function drawCachedGround(cx,cy,W,H,map,t){
  // A origem do cache fica presa a uma grade fixa. Recriar a textura em posições
  // arbitrárias da câmera fazia detalhes subpixel mudarem de amostragem ao andar.
- const pad=112,grid=100,anchorX=Math.floor(cx/grid)*grid,anchorY=Math.floor(cy/grid)*grid;
+ const pad=160,grid=128,anchorX=Math.floor(cx/grid)*grid,anchorY=Math.floor(cy/grid)*grid;
  const key=[W,H,map,DPR].join('|');
  if(!groundCacheCanvas){groundCacheCanvas=document.createElement('canvas');groundCacheCtx=groundCacheCanvas.getContext('2d',{alpha:false})}
  const moved=anchorX!==groundCacheX||anchorY!==groundCacheY;
@@ -1413,7 +1416,8 @@ function drawCachedGround(cx,cy,W,H,map,t){
   groundCacheCtx.clearRect(0,0,W+pad*2,H+pad*2);
   drawGround(anchorX-pad,anchorY-pad,W+pad*2,H+pad*2,map,groundCacheCtx);
  }
- x.drawImage(groundCacheCanvas,anchorX-cx-pad,anchorY-cy-pad,W+pad*2,H+pad*2);
+ const drawX=Math.round((anchorX-cx-pad)*DPR)/DPR,drawY=Math.round((anchorY-cy-pad)*DPR)/DPR;
+ x.drawImage(groundCacheCanvas,drawX,drawY,W+pad*2,H+pad*2);
 }
 
 function askDeveloperCode(){
@@ -2389,17 +2393,27 @@ function draw(t){requestAnimationFrame(draw);
  if(!p.d&&!S.pa&&!S.win){
   const[dx,dy]=getDir(),m=Math.hypot(dx,dy),k=m>1?1/m:1;
   pp.x=Math.max(-1000000000,Math.min(1000000000,pp.x+dx*k*sp*dt));pp.y=Math.max(-1000000000,Math.min(1000000000,pp.y+dy*k*sp*dt));
-  if(m>.2&&SV.quality>0&&t-lastDustAt>150){lastDustAt=t;const dustColors=['#86efac88','#fde68a88','#e0f2fe88','#fb923c88'];spawnCombatSparks(pp.x-dx*k*14,pp.y+12-dy*k*6,dustColors[S.mp|0]||'#86efac88',2)}
+  if(m>.2&&SV.quality>0&&t-lastDustAt>240){lastDustAt=t;const dustColors=['#86efac55','#fde68a55','#e0f2fe55','#fb923c55'];spawnCombatSparks(pp.x-dx*k*14,pp.y+12-dy*k*6,dustColors[S.mp|0]||'#86efac55',2)}
  }
  const ex=p.x-pp.x,ey=p.y-pp.y,err=Math.hypot(ex,ey);if(err>1.5){const corr=err>50 ? .35 : .22;pp.x+=ex*corr;pp.y+=ey*corr}
  const shakeX=screenShake>.2?(Math.random()-.5)*2*screenShake:0,shakeY=screenShake>.2?(Math.random()-.5)*2*screenShake:0;if(screenShake>0){screenShake*=Math.pow(.84,dt);if(screenShake<.15)screenShake=0}
- const cx=pp.x-W/2+shakeX,cy=pp.y-H/2+shakeY;
+ const cx=Math.round((pp.x-W/2+shakeX)*DPR)/DPR,cy=Math.round((pp.y-H/2+shakeY)*DPR)/DPR;
  const T=TH[S.mp|0],glow=SV.quality>0;resetGameCanvas();x.imageSmoothingEnabled=true;x.save();drawCachedGround(cx,cy,W,H,S.mp|0,t);
  if(S.arena){const arena=Array.isArray(S.arena)?{x:S.arena[0],y:S.arena[1],radius:S.arena[2]}:S.arena;if(arena&&Number.isFinite(arena.radius)){const ax=arena.x-cx,ay=arena.y-cy;x.save();x.strokeStyle='#fb7185';x.globalAlpha=.78;x.lineWidth=5;if(glow){x.shadowColor='#fb7185';x.shadowBlur=15}x.setLineDash([16,10]);x.beginPath();x.arc(ax,ay,arena.radius,0,Math.PI*2);x.stroke();x.setLineDash([]);x.shadowBlur=0;x.globalAlpha=.32;x.lineWidth=12;x.strokeStyle='#fecaca';x.beginPath();x.arc(ax,ay,arena.radius-7,0,Math.PI*2);x.stroke();x.restore()}}
  S.g.forEach(([a,b])=>{if(a<cx-40||a>cx+W+40||b<cy-40||b>cy+H+40)return;const o=Math.sin(t/260+a)*2,X=a-cx,Y=b-cy+o;x.save();x.globalAlpha=.98;if(glow){x.shadowColor='#67e8f9';x.shadowBlur=12}if(SV.quality===0){x.fillStyle='#22d3ee'}else{const gem=x.createRadialGradient(X-3,Y-4,1,X,Y,10);gem.addColorStop(0,'#ffffff');gem.addColorStop(.3,'#a5f3fc');gem.addColorStop(.72,'#22d3ee');gem.addColorStop(1,'#0e7490');x.fillStyle=gem;}x.beginPath();x.moveTo(X,Y-10);x.lineTo(X+7,Y-1);x.lineTo(X,Y+9);x.lineTo(X-7,Y-1);x.closePath();x.fill();x.strokeStyle='#e0fcff';x.lineWidth=1.2;x.stroke();x.restore()});
  (S.hr||[]).forEach(([a,b])=>{if(a<cx-40||a>cx+W+40||b<cy-40||b>cy+H+40)return;const X=a-cx,Y=b-cy+Math.sin(t/150+a)*2;x.save();if(glow){x.shadowColor='#fb7185';x.shadowBlur=7}x.fillStyle='#f43f5e';x.beginPath();x.moveTo(X,Y+6);x.bezierCurveTo(X-3,Y+3,X-9,Y-2,X-7,Y-7);x.bezierCurveTo(X-5,Y-12,X,Y-10,X,Y-6);x.bezierCurveTo(X,Y-10,X+5,Y-12,X+7,Y-7);x.bezierCurveTo(X+9,Y-2,X+3,Y+3,X,Y+6);x.closePath();x.fill();x.shadowBlur=0;x.fillStyle='#fecdd3';x.beginPath();x.arc(X-3,Y-6,1.5,0,Math.PI*2);x.fill();x.restore()});
  S.e.forEach(([a,b,ty,h,bossTier])=>{if(a<cx-110||a>cx+W+110||b<cy-110||b>cy+H+110)return;const X=a-cx,Y=b-cy,s=ER[ty],boss=Number(bossTier)||0;if(boss){x.save();x.globalAlpha=.2+Math.sin(t/150)*.06;x.fillStyle='#fb7185';x.beginPath();x.arc(X,Y,s*2.5,0,Math.PI*2);x.fill();x.restore();x.save();x.translate(X,Y);x.scale(1.85,1.85);mon(x,0,0,ty,t);x.restore();x.save();x.strokeStyle='#fecaca';if(glow){x.shadowColor='#ef4444';x.shadowBlur=14}x.lineWidth=3;x.beginPath();x.arc(X,Y,s*1.95+Math.sin(t/130)*3,0,Math.PI*2);x.stroke();x.shadowBlur=0;x.fillStyle='#fff1f2';x.font='900 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#450a0a';x.strokeText('BOSS '+boss,X,Y-s*2.45-10);x.fillText('BOSS '+boss,X,Y-s*2.45-10);x.restore()}else mon(x,X,Y,ty,t);
-  if(h<1||ty==3){const hpRatio=Math.max(0,Math.min(1,Number(h)||0)),barW=boss?Math.max(86,s*3.2):s*2,oy=boss?s*2.65+18:ty==3?s*2+6:s+8;x.fillStyle='#000';x.fillRect(X-barW/2,Y-oy,barW,boss?7:4);x.fillStyle=boss?'#7f1d1d':ty==3?'#fbbf24':'#f43f5e';x.fillRect(X-barW/2,Y-oy,barW*hpRatio,boss?7:4);if(boss){x.fillStyle='#fecaca';x.fillRect(X-barW/2,Y-oy,barW*hpRatio,2)}}});
+  if(h<1||ty==3){
+   const hpRatio=Math.max(0,Math.min(1,Number(h)||0)),barW=boss?Math.max(86,s*3.2):Math.max(26,s*2),barH=boss?7:4,oy=boss?s*2.65+18:ty==3?s*2+6:s+8;
+   x.save();x.fillStyle='#020617dd';x.fillRect(X-barW/2-1,Y-oy-1,barW+2,barH+2);
+   x.fillStyle='#7f1d1d';x.fillRect(X-barW/2,Y-oy,barW,barH);
+   const enemyHp=x.createLinearGradient(X-barW/2,Y-oy,X+barW/2,Y-oy);
+   enemyHp.addColorStop(0,'#991b1b');enemyHp.addColorStop(.58,'#ef4444');enemyHp.addColorStop(1,'#fca5a5');
+   x.fillStyle=enemyHp;x.fillRect(X-barW/2,Y-oy,barW*hpRatio,barH);
+   x.fillStyle='#ffffff88';x.fillRect(X-barW/2,Y-oy,barW*hpRatio,1);
+   x.restore();
+  }
+ });
  (S.k||[]).forEach(([a,b,special])=>{
   if(a<cx-35||a>cx+W+35||b<cy-35||b>cy+H+35)return;
   const X=a-cx,Y=b-cy+bobSkeleton(t,a);

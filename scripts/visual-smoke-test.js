@@ -26,7 +26,7 @@ assert.match(html,/updateAdaptiveVfx\(currentFps\)/,'medição de FPS não atual
 assert.match(html,/S\.g\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de gemas fora da tela não é ignorada');
 assert.match(html,/\(S\.hr\|\|\[\]\)\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de cura fora da tela não é ignorada');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
-assert.match(html,/href="\/polish\.css\?v=3"/,'CSS de polimento atualizado não foi ligado');
+assert.match(html,/href="\/polish\.css\?v=4"/,'CSS de polimento atualizado não foi ligado');
 assert.match(html,/src="\/tutorial\.js"\s+defer/,'tutorial não está carregado');
 assert.match(html,/const ambientCount=0;/,'partículas ambientais decorativas precisam continuar desligadas');
 assert.match(html,/spawnImpactWave\(/,'VFX de impacto não foi integrado');
@@ -44,7 +44,7 @@ assert.match(css,/right:88px/,'HUD da partida precisa deixar espaço para o bot�
 assert.match(css,/run-board-xp-track/,'barra de XP da HUD não foi estilizada');
 assert.match(css,/chestLidLift/,'animação da tampa do baú ausente');
 assert.match(css,/prefers-reduced-motion/,'suporte a movimento reduzido ausente');
-assert.match(worker,/slime-ascendant-shell-v63/,'cache do service worker não foi atualizado');
+assert.match(worker,/slime-ascendant-shell-v64/,'cache do service worker não foi atualizado');
 assert.match(worker,/polish\.css/,'CSS novo não foi incluído no cache offline');
 assert.match(html,/const GEAR_DEFS=/,'catálogo de equipamentos ausente');
 assert.match(html,/cajado_viajante/,'cajado inicial não foi cadastrado');
@@ -102,7 +102,7 @@ assert.ok(html.includes('if(boss){x.globalAlpha=.2+.16*pulse'),'efeito pulsante 
 
 assert.ok(server.includes("'/polish.css':['polish.css','text/css; charset=utf-8']"),'servidor precisa entregar o CSS com MIME correto');
 
-assert.match(html,/const pad=112,grid=100,anchorX=Math\.floor\(cx\/grid\)\*grid,anchorY=Math\.floor\(cy\/grid\)\*grid/,'cache do terreno não usa origem estável');
+assert.match(html,/const pad=160,grid=128,anchorX=Math\.floor\(cx\/grid\)\*grid,anchorY=Math\.floor\(cy\/grid\)\*grid/,'cache do terreno não usa origem estável');
 assert.match(html,/getContext\('2d',\{alpha:false\}\)/,'canvas auxiliar usa opções de contexto estáveis');
 assert.match(html,/function drawBiomeLandmark\(X,Y,map,h,ctx=x\)/,'marco do bioma não recebe contexto de desenho');
 assert.match(html,/function drawForestLandmark\(X,Y,h,ctx=x\)/,'marco da floresta não recebe contexto de desenho');
@@ -116,6 +116,15 @@ assert.match(html,/id="run-board-health-fill"/,'barra vermelha de vida ausente d
 assert.match(html,/hpTrack\.classList\.toggle\('critical',hpRatio<=\.3\)/,'alerta de vida baixa ausente');
 assert.match(css,/\.run-board-health-track/,'estilo da barra de vida ausente');
 assert.match(css,/#ef4444/,'barra de vida não usa vermelho');
+
+
+assert.match(html,/const drawX=Math\.round\(\(anchorX-cx-pad\)\*DPR\)\/DPR/,'cache do terreno não alinha o desenho aos pixels físicos');
+assert.match(html,/const cx=Math\.round\(\(pp\.x-W\/2\+shakeX\)\*DPR\)\/DPR/,'câmera não está alinhada aos pixels físicos');
+assert.match(html,/px=Math\.round\(px\*DPR\)\/DPR/,'sprite do jogador não está alinhado aos pixels físicos');
+assert.match(html,/const sx=Math\.round\(\(X-w\/2\)\*DPR\)\/DPR/,'sprites dos monstros não estão alinhados aos pixels físicos');
+assert.match(html,/t-lastDustAt>240/,'poeira de movimento não respeita o intervalo otimizado');
+assert.match(html,/const enemyHp=x\.createLinearGradient/,'barra de vida dos monstros não usa gradiente vermelho');
+assert.match(html,/class="version-pill">v5\.2<\/span>/,'versão visual do lobby não foi atualizada');
 
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');

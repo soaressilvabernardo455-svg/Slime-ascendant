@@ -1,4 +1,4 @@
-const CACHE='slime-ascendant-shell-v63';
+const CACHE='slime-ascendant-shell-v64';
 const SHELL=['/manifest.webmanifest','/icon.svg','/cover.svg','/polish.css'];
 const STATIC_ASSETS=new Set(['/manifest.webmanifest','/icon.svg','/cover.svg','/polish.css']);
 

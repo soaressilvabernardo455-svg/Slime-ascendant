@@ -292,3 +292,13 @@ input,select,textarea{accent-color:#70df91}
 .run-board-health-track.critical i{background:linear-gradient(90deg,#7f1d1d,#dc2626,#fb7185);animation:hpCriticalPulse .85s ease-in-out infinite alternate}
 @keyframes hpCriticalPulse{from{filter:brightness(.82)}to{filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){.run-board-health-track i{transition:none}.run-board-health-track.critical i{animation:none}}
+
+
+/* Rodada v5.2: leitura do estado e resposta tátil dos controles. */
+#run-board-health{color:#fecaca;font-weight:900;letter-spacing:.025em}
+.run-board-health-track{height:8px;border-radius:999px}
+.map-card,.class-card,.store-card,.gear-card,.chest-store-card{transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease,filter .14s ease}
+.map-card:active,.class-card:active,.store-card:active,.gear-card:active,.chest-store-card:active{transform:translateY(1px) scale(.988);filter:brightness(1.08)}
+#nav-tabs button:active,#ex:active,#item-toggle:active,#power-toggle:active{filter:brightness(1.12);transform:translateY(1px)}
+@media(max-width:360px){#run-board{padding:6px 7px}#run-board .run-board-stats{gap:4px;font-size:.49rem}#run-board-health{font-size:.49rem}.run-board-health-track{height:7px}}
+@media(prefers-reduced-motion:reduce){.map-card,.class-card,.store-card,.gear-card,.chest-store-card{transition:none}}

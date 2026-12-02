@@ -1,25 +1,26 @@
-name: Build APK
+name: Build permanent Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
-      - 'android-app/**'
-      - 'icon.svg'
+      - 'capacitor.config.json'
+      - 'www/**'
       - 'index.html'
       - 'tutorial.js'
       - 'polish.css'
       - 'sw.js'
       - 'manifest.webmanifest'
-      - 'server.js'
+      - 'icon.svg'
+      - 'cover.svg'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/build-apk.yml'
 permissions:
   contents: write
 jobs:
-  apk:
+  build-apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: android-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,31 +29,35 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - name: Bundle local game for offline and first-screen loading
+          java-version: '21'
+      - name: Prepare local first screen and offline game
         run: |
-          mkdir -p android-app/www
-          cp index.html android-app/www/offline.html
-          cp tutorial.js android-app/www/tutorial.js
-          cp polish.css android-app/www/polish.css
-          cp sw.js android-app/www/sw.js
-          cp manifest.webmanifest android-app/www/manifest.webmanifest
-          cp icon.svg android-app/www/icon.svg
-          cp cover.svg android-app/www/cover.svg
-      - run: npm install
+          mkdir -p www
+          cp index.html www/offline.html
+          cp tutorial.js www/tutorial.js
+          cp polish.css www/polish.css
+          cp sw.js www/sw.js
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp icon.svg www/icon.svg
+          cp cover.svg www/cover.svg
+          test -s www/index.html
+          test -s www/offline.html
+          test -s www/tutorial.js
+      - run: npm ci
       - run: npm install --no-save sharp
-      - run: npx cap add android
-      - run: npx cap sync android
-      - name: Apply website icon to Android launcher
+      - name: Generate and sync Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Apply game icon to Android launcher
         run: |
           node - <<'NODE'
           const fs = require('fs');
           const path = require('path');
           const sharp = require('sharp');
-          const source = path.resolve('../icon.svg');
+          const source = path.resolve('icon.svg');
           const root = path.resolve('android/app/src/main/res');
           (async () => {
-            // Capacitor's Android resources use the -v4 density folders.
             for (const [folder, size] of [['mipmap-mdpi',48],['mipmap-hdpi',72],['mipmap-xhdpi',96],['mipmap-xxhdpi',144],['mipmap-xxxhdpi',192]]) {
               const dir = path.join(root, folder);
               fs.mkdirSync(dir, { recursive: true });
@@ -60,7 +65,6 @@ jobs:
                 await sharp(source).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, name));
               }
             }
-            // Replace the default Capacitor robot in Android adaptive launcher icons.
             const adaptiveDir = path.join(root, 'mipmap-anydpi-v26');
             fs.mkdirSync(adaptiveDir, { recursive: true });
             const adaptive = `<?xml version="1.0" encoding="utf-8"?>
@@ -72,18 +76,19 @@ jobs:
             fs.writeFileSync(path.join(adaptiveDir, 'ic_launcher_round.xml'), adaptive);
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
-      - run: chmod +x gradlew && ./gradlew assembleDebug
-        working-directory: android-app/android
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk slime-ascendent.apk
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: slime-ascendant-apk
-          path: android-app/slime-ascendent.apk
+          name: slime-ascendant-permanent-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Slime Ascendent APK ${{ github.run_number }}
-          files: android-app/slime-ascendent.apk
+          name: Slime Ascendant APK ${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk

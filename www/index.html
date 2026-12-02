@@ -1,11 +1,38 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=https://slime-ascendant.onrender.com">
-<title>Slime Ascendant</title>
-<style>html,body{margin:0;min-height:100%;background:#101a13;color:#eaffed;font:16px system-ui}main{min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px}a{color:#9cff9c}</style>
-<meta name="slime-build" content="mega-update-gear-chests-10min-2026-11-30"><meta name="app-build" content="bugfix-audit-2026-11-30"></head>
-<body><main><h1>Slime Ascendant</h1><p>Conectando ao mundo online...</p><a href="https://slime-ascendant.onrender.com">Abrir o jogo</a></main></body>
-</html>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07170f"><title>Slime Ascendant</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07170f;color:#eaffef;font-family:system-ui,sans-serif}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 38%,#194c2d 0,#0b2416 45%,#06110b 100%)}
+.logo{width:108px;height:108px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(145deg,#2c7946,#102819);border:1px solid #a7f3b866;box-shadow:0 12px 50px #0008,0 0 36px #4ade8040;font-size:58px}
+h1{font-size:27px;margin:20px 0 5px;color:#b8f7c8}p{margin:7px 0;color:#c1ddca;font-size:14px}
+.track{width:min(300px,85vw);height:8px;margin:24px 0 10px;border-radius:20px;background:#ffffff20;overflow:hidden;border:1px solid #ffffff22}
+.fill{height:100%;width:24%;border-radius:20px;background:linear-gradient(90deg,#22c55e,#bbf7d0);animation:load 1.7s ease-in-out infinite alternate}
+@keyframes load{to{width:92%}}#status{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a7f3b8}
+small{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);color:#8aa895;font-size:11px}
+button{margin-top:18px;padding:11px 18px;border-radius:12px;border:1px solid #86efac;background:#183e27;color:#effff2;font-weight:800}
+</style></head><body><main>
+<div class="logo" aria-hidden="true">✦</div><h1>Slime Ascendant</h1><p>Preparando sua arena...</p>
+<div class="track"><div class="fill"></div></div><div id="status" role="status">Iniciando jogo</div>
+<button id="offline">Jogar offline</button><small>Carregando mundo 2D</small></main>
+<script>
+(function(){
+ const SERVER='https://slime-ascendant.onrender.com',status=document.getElementById('status'),offline=document.getElementById('offline');
+ let finished=false,attempts=0;
+ function localGame(){if(finished)return;finished=true;location.replace('/offline.html')}
+ offline.addEventListener('click',localGame);
+ async function probe(){
+  if(finished)return;attempts++;
+  status.textContent=attempts<4?'Conectando ao servidor':attempts<15?'Acordando o servidor':'Preparando modo offline';
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+   const response=await fetch(SERVER+'/health?boot='+Date.now(),{cache:'no-store',mode:'cors',signal:controller.signal});clearTimeout(timer);
+   if(response.ok){const data=await response.json();if(data&&data.status==='ok'){finished=true;status.textContent='Arena pronta';location.replace(SERVER+'/');return}}
+  }catch(e){}
+  if(attempts>=24){offline.hidden=false;status.textContent='Servidor indisponível — modo offline pronto';return}
+  setTimeout(probe,2500);
+ }
+ if(!navigator.onLine){status.textContent='Sem internet — modo offline disponível'}else probe();
+ addEventListener('online',()=>{if(!finished){attempts=0;offline.hidden=true;probe()}});
+ addEventListener('offline',()=>{if(!finished){offline.hidden=false;status.textContent='Sem internet — modo offline disponível'}});
+})();
+</script></body></html>

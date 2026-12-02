@@ -23,7 +23,9 @@ const steps=[
  {tag:'CHEFES',title:'Fique atento aos chefes',body:'Chefes aparecem durante a partida e exigem mais cuidado do que os inimigos comuns. Observe os avisos, mantenha espaço para se movimentar e aproveite as recompensas ao vencer.',tip:'Não pare de se mover quando o chefe entrar na arena.'},
  {tag:'PRONTO',title:'Sua jornada começa agora',body:'Experimente classes diferentes, melhore seus equipamentos, desbloqueie mapas e jogue com outras pessoas. Boa aventura!',tip:'Toque em Concluir para voltar ao lobby.'}
 ];
-let initialized=false,index=0,overlay=null,button=null,previousFocus=null;
+let initialized=false,index=0,overlay=null,button=null,previousFocus=null,lobbyObserver=null,autoShown=false;
+function isLobbyVisible(){const lobby=$('m');return !!lobby&&getComputedStyle(lobby).display!=='none'&&!lobby.classList.contains('h')}
+function syncLobbyVisibility(){const allowed=isLobbyVisible();if(button)button.hidden=!allowed;if(!allowed&&overlay&&!overlay.hidden)close();if(allowed&&!autoShown){let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}if(!seen){autoShown=true;window.setTimeout(()=>{if(isLobbyVisible())open(0)},250)}}}
 const $=id=>document.getElementById(id);
 function addStyles(){
  if($('slime-tutorial-styles'))return;
@@ -69,7 +71,7 @@ function render(){
  $('tut-progress').innerHTML=steps.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('');
 }
 function open(n){
- if(!overlay)return;
+ if(!overlay||!isLobbyVisible())return;
  previousFocus=document.activeElement;
  index=Number.isInteger(n)&&n>=0&&n<steps.length?n:0;
  render();overlay.hidden=false;document.body.style.overflow='hidden';$('tut-next').focus();
@@ -90,14 +92,16 @@ function init(options){
  overlay=document.createElement('div');overlay.id='slime-tutorial-backdrop';overlay.hidden=true;
  overlay.innerHTML='<section id="slime-tutorial-box" role="dialog" aria-modal="true" aria-labelledby="tut-title"><button id="tut-close" type="button" aria-label="Fechar tutorial">×</button><div class="tut-head"><div class="tut-orb" aria-hidden="true">✦</div><div><div class="tut-kicker" id="tut-kicker"></div><div class="tut-title" id="tut-title">Mestre Slime</div><div class="tut-count" id="tut-count"></div></div></div><p class="tut-msg" id="tut-msg"></p><div class="tut-tip" id="tut-tip"></div><div class="tut-class-grid" id="tut-class-grid" hidden></div><div class="tut-progress" id="tut-progress"></div><div class="tut-actions"><button type="button" id="tut-prev">Anterior</button><button type="button" id="tut-skip">Pular tutorial</button><button type="button" id="tut-next">Próximo</button></div></section>';
  document.body.appendChild(button);document.body.appendChild(overlay);
- button.addEventListener('click',()=>open(0));
+ button.hidden=true;
+ const lobby=$('m');if(lobby&&typeof MutationObserver!=='undefined'){lobbyObserver=new MutationObserver(syncLobbyVisibility);lobbyObserver.observe(lobby,{attributes:true,attributeFilter:['style','class']})}
+ syncLobbyVisibility();
+ button.addEventListener('click',()=>{if(isLobbyVisible())open(0)});
  $('tut-close').addEventListener('click',close);$('tut-prev').addEventListener('click',prev);$('tut-next').addEventListener('click',next);$('tut-skip').addEventListener('click',close);
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  document.addEventListener('keydown',e=>{if(overlay.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
  const api=root.SlimeTutorial={open,close,next,prev,getStep:()=>index,steps:steps.map(s=>({title:s.title,body:s.body})),classes};
  root.initTutorial=init;
- let seen=false;try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
- if(!seen||options&&options.open)window.setTimeout(()=>open(0),650);
+ if(options&&options.open&&isLobbyVisible())window.setTimeout(()=>open(0),150);
  return api;
 }
 let api=null;

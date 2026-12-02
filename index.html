@@ -2393,7 +2393,7 @@ function draw(t){requestAnimationFrame(draw);
  if(!p.d&&!S.pa&&!S.win){
   const[dx,dy]=getDir(),m=Math.hypot(dx,dy),k=m>1?1/m:1;
   pp.x=Math.max(-1000000000,Math.min(1000000000,pp.x+dx*k*sp*dt));pp.y=Math.max(-1000000000,Math.min(1000000000,pp.y+dy*k*sp*dt));
-  if(m>.2&&SV.quality>0&&t-lastDustAt>240){lastDustAt=t;const dustColors=['#86efac55','#fde68a55','#e0f2fe55','#fb923c55'];spawnCombatSparks(pp.x-dx*k*14,pp.y+12-dy*k*6,dustColors[S.mp|0]||'#86efac55',2)}
+  // Sem partículas decorativas no chão durante a movimentação: evita pontos piscando.
  }
  const ex=p.x-pp.x,ey=p.y-pp.y,err=Math.hypot(ex,ey);if(err>1.5){const corr=err>50 ? .35 : .22;pp.x+=ex*corr;pp.y+=ey*corr}
  const shakeX=screenShake>.2?(Math.random()-.5)*2*screenShake:0,shakeY=screenShake>.2?(Math.random()-.5)*2*screenShake:0;if(screenShake>0){screenShake*=Math.pow(.84,dt);if(screenShake<.15)screenShake=0}

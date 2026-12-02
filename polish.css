@@ -276,3 +276,19 @@ input,select,textarea{accent-color:#70df91}
 @media(prefers-reduced-motion:reduce){
  .chest-art,.chest-lid,.chest-lock,.chest-opening-glow,.chest-opening-ring,.chest-opening-meter i{animation:none!important}
 }
+
+
+/* Barra de vida do HUD: vermelha, legível e acessível em telas pequenas. */
+.run-board-health-track{
+ height:7px;margin-top:6px;overflow:hidden;border-radius:999px;
+ background:#26080c;border:1px solid #ef444477;
+ box-shadow:inset 0 1px 3px #000b,0 0 8px #7f1d1d44;
+}
+.run-board-health-track i{
+ display:block;width:100%;height:100%;border-radius:inherit;
+ background:linear-gradient(90deg,#991b1b 0%,#ef4444 58%,#fca5a5 100%);
+ box-shadow:0 0 9px #ef4444aa;transition:width .16s linear;
+}
+.run-board-health-track.critical i{background:linear-gradient(90deg,#7f1d1d,#dc2626,#fb7185);animation:hpCriticalPulse .85s ease-in-out infinite alternate}
+@keyframes hpCriticalPulse{from{filter:brightness(.82)}to{filter:brightness(1.35)}}
+@media(prefers-reduced-motion:reduce){.run-board-health-track i{transition:none}.run-board-health-track.critical i{animation:none}}

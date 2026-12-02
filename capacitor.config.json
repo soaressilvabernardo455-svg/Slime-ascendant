@@ -3,9 +3,10 @@
   "appName": "Slime Ascendant",
   "webDir": "www",
   "server": {
-    "url": "https://slime-ascendant.onrender.com",
     "cleartext": false,
-    "allowNavigation": ["slime-ascendant.onrender.com"]
+    "allowNavigation": [
+      "slime-ascendant.onrender.com"
+    ]
   },
   "android": {
     "allowMixedContent": false

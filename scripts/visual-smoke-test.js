@@ -126,7 +126,9 @@ assert.match(html,/const drawX=Math\.round\(\(anchorX-cx-pad\)\*DPR\)\/DPR/,'cac
 assert.match(html,/const cx=Math\.round\(\(pp\.x-W\/2\+shakeX\)\*DPR\)\/DPR/,'câmera não está alinhada aos pixels físicos');
 assert.match(html,/px=Math\.round\(px\*DPR\)\/DPR/,'sprite do jogador não está alinhado aos pixels físicos');
 assert.match(html,/const sx=Math\.round\(\(X-w\/2\)\*DPR\)\/DPR/,'sprites dos monstros não estão alinhados aos pixels físicos');
-assert.match(html,/t-lastDustAt>240/,'poeira de movimento não respeita o intervalo otimizado');
+assert.doesNotMatch(html,/spawnCombatSparks\(pp\.x-dx\*k\*14/,'poeira decorativa de movimento voltou');
+assert.match(tutorial,/function isLobbyVisible\(\)/,'tutorial não verifica se o lobby está visível');
+assert.match(tutorial,/if\(!overlay\|\|!isLobbyVisible\(\)\)return/,'tutorial pode abrir durante a partida');
 assert.match(html,/const enemyHp=x\.createLinearGradient/,'barra de vida dos monstros não usa gradiente vermelho');
 assert.match(html,/class="version-pill">v5\.2<\/span>/,'versão visual do lobby não foi atualizada');
 

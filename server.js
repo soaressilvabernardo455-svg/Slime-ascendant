@@ -70,7 +70,7 @@ const srv=http.createServer(async(q,s)=>{
  const assets={'/sw.js':['sw.js','application/javascript; charset=utf-8'],'/tutorial.js':['tutorial.js','application/javascript; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/cover.svg':['cover.svg','image/svg+xml'],'/polish.css':['polish.css','text/css; charset=utf-8']};
  if(assets[path]){
   const [file,type]=assets[path];
-  try{s.writeHead(200,{'Content-Type':type,'Cache-Control':path==='/sw.js'?'no-cache':'public, max-age=86400','Service-Worker-Allowed':'/'});s.end(fs.readFileSync(__dirname+'/'+file));}
+  try{s.writeHead(200,{'Content-Type':type,'Cache-Control':(path==='/sw.js'||path==='/tutorial.js')?'no-cache':'public, max-age=86400','Service-Worker-Allowed':'/'});s.end(fs.readFileSync(__dirname+'/'+file));}
   catch(e){s.writeHead(404);s.end('Not found')}
   return;
  }

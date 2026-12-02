@@ -44,7 +44,7 @@ assert.match(css,/right:88px/,'HUD da partida precisa deixar espaço para o bot�
 assert.match(css,/run-board-xp-track/,'barra de XP da HUD não foi estilizada');
 assert.match(css,/chestLidLift/,'animação da tampa do baú ausente');
 assert.match(css,/prefers-reduced-motion/,'suporte a movimento reduzido ausente');
-assert.match(worker,/slime-ascendant-shell-v64/,'cache do service worker não foi atualizado');
+assert.match(worker,/slime-ascendant-shell-v65/,'cache do service worker não foi atualizado');
 assert.match(worker,/polish\.css/,'CSS novo não foi incluído no cache offline');
 assert.match(html,/const GEAR_DEFS=/,'catálogo de equipamentos ausente');
 assert.match(html,/cajado_viajante/,'cajado inicial não foi cadastrado');
@@ -125,6 +125,12 @@ assert.match(html,/const sx=Math\.round\(\(X-w\/2\)\*DPR\)\/DPR/,'sprites dos mo
 assert.match(html,/t-lastDustAt>240/,'poeira de movimento não respeita o intervalo otimizado');
 assert.match(html,/const enemyHp=x\.createLinearGradient/,'barra de vida dos monstros não usa gradiente vermelho');
 assert.match(html,/class="version-pill">v5\.2<\/span>/,'versão visual do lobby não foi atualizada');
+
+
+assert.match(sw,/const SHELL=\['\/','\/tutorial\.js'/,'shell offline não inclui HTML e tutorial');
+assert.match(sw,/cache\.put\(new Request\(self\.location\.origin\+'\/'\),response\.clone\(\)\)/,'HTML principal não é salvo para uso offline');
+assert.match(sw,/cache\.match\('\/'\)\|\|await cache\.match\('\/index\.html'\)/,'navegação não recupera o jogo salvo sem internet');
+assert.match(sw,/if\(url\.pathname==='\/health'\|\|url\.pathname==='\/presence'\|\|url\.pathname\.startsWith\('\/api\/'\)\)return/,'rotas dinâmicas não estão protegidas contra cache');
 
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');

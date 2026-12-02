@@ -132,6 +132,18 @@ assert.match(worker,/cache\.put\(new Request\(self\.location\.origin\+'\/'\),res
 assert.match(worker,/cache\.match\('\/'\)\|\|await cache\.match\('\/index\.html'\)/,'navegação não recupera o jogo salvo sem internet');
 assert.match(worker,/if\(url\.pathname==='\/health'\|\|url\.pathname==='\/presence'\|\|url\.pathname\.startsWith\('\/api\/'\)\)return/,'rotas dinâmicas não estão protegidas contra cache');
 
+
+assert.match(server,/['"]\/tutorial\.js['"]:\[['"]tutorial\.js['"],['"]application\/javascript/,'servidor não entrega tutorial.js como JavaScript');
+assert.match(server,/path==='\/tutorial\.js'\)\?'no-cache'/,'tutorial.js pode ficar preso em cache antigo');
+assert.match(server,/if\(path==='\/health'&&q\.method==='GET'\)/,'endpoint de saúde não existe para tela inicial do APK');
+assert.match(server,/Access-Control-Allow-Origin':'\*'/,'health check do APK não aceita origem local');
+assert.doesNotMatch(config,/"url"\s*:\s*"https:\/\/slime-ascendant\.onrender\.com"/,'APK ainda abre Render diretamente antes da tela inicial local');
+assert.match(wrapper,/Preparando sua arena/,'tela inicial própria do jogo ausente');
+assert.match(wrapper,/SERVER\+'\/health\?boot='/,'tela inicial não espera o servidor ficar pronto');
+assert.match(wrapper,/location\.replace\('\/offline\.html'\)/,'APK não possui entrada local para modo offline');
+assert.match(workflow,/cp index\.html android-app\/www\/offline\.html/,'APK não inclui jogo local de fallback');
+assert.match(workflow,/cp tutorial\.js android-app\/www\/tutorial\.js/,'APK não inclui tutorial local');
+
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');
 scripts.forEach((code,i)=>new vm.Script(code,{filename:'index-inline-'+(i+1)+'.js'}));

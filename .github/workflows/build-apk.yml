@@ -5,6 +5,12 @@ on:
     paths:
       - 'android-app/**'
       - 'icon.svg'
+      - 'index.html'
+      - 'tutorial.js'
+      - 'polish.css'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'server.js'
       - '.github/workflows/build-apk.yml'
 permissions:
   contents: write
@@ -23,6 +29,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Bundle local game for offline and first-screen loading
+        run: |
+          mkdir -p android-app/www
+          cp index.html android-app/www/offline.html
+          cp tutorial.js android-app/www/tutorial.js
+          cp polish.css android-app/www/polish.css
+          cp sw.js android-app/www/sw.js
+          cp manifest.webmanifest android-app/www/manifest.webmanifest
+          cp icon.svg android-app/www/icon.svg
+          cp cover.svg android-app/www/cover.svg
       - run: npm install
       - run: npm install --no-save sharp
       - run: npx cap add android

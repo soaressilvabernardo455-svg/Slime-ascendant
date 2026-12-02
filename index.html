@@ -1410,7 +1410,8 @@ function drawCachedGround(cx,cy,W,H,map,t){
   groundCacheCtx.clearRect(0,0,W+pad*2,H+pad*2);
   drawGround(cx-pad,cy-pad,W+pad*2,H+pad*2,map,groundCacheCtx);
  }
- x.drawImage(groundCacheCanvas,groundCacheX-cx-pad,groundCacheY-cy-pad,W+pad*2,H+pad*2);
+ const drawX=Math.round((groundCacheX-cx-pad)*DPR)/DPR,drawY=Math.round((groundCacheY-cy-pad)*DPR)/DPR;
+ x.drawImage(groundCacheCanvas,drawX,drawY,W+pad*2,H+pad*2);
 }
 
 function askDeveloperCode(){

@@ -11,9 +11,10 @@ const css=read('polish.css');
 const worker=read('sw.js');
 const server=read('server.js');
 const auth=read('auth.js');
-const config=fs.readFileSync(path.join(root,'android-app','capacitor.config.json'),'utf8');
-const wrapper=fs.readFileSync(path.join(root,'android-app','www','index.html'),'utf8');
+const config=read('capacitor.config.json');
+const wrapper=fs.readFileSync(path.join(root,'www','index.html'),'utf8');
 const workflow=fs.readFileSync(path.join(root,'.github','workflows','build-apk.yml'),'utf8');
+const localOffline=fs.readFileSync(path.join(root,'www','offline.html'),'utf8');
 assert.match(html,/<canvas id="c"/,'canvas 2D principal ausente');
 assert.match(html,/const targetFps=SV\.quality===0\?30:SV\.quality===1\?45:60/,'limite de FPS por qualidade ausente');
 assert.match(html,/const base=SV\.quality===0\?\{level:70,combat:0\}:SV\.quality===1\?\{level:120,combat:90\}:\{level:170,combat:150\}/,'orçamento-base de partículas por qualidade ausente');
@@ -144,8 +145,12 @@ assert.doesNotMatch(config,/"url"\s*:\s*"https:\/\/slime-ascendant\.onrender\.co
 assert.match(wrapper,/Preparando sua arena/,'tela inicial própria do jogo ausente');
 assert.match(wrapper,/SERVER\+'\/health\?boot='/,'tela inicial não espera o servidor ficar pronto');
 assert.match(wrapper,/location\.replace\('\/offline\.html'\)/,'APK não possui entrada local para modo offline');
-assert.match(workflow,/cp index\.html android-app\/www\/offline\.html/,'APK não inclui jogo local de fallback');
-assert.match(workflow,/cp tutorial\.js android-app\/www\/tutorial\.js/,'APK não inclui tutorial local');
+assert.match(workflow,/cp index\.html www\/offline\.html/,'APK não inclui jogo local de fallback');
+assert.match(workflow,/cp tutorial\.js www\/tutorial\.js/,'APK não inclui tutorial local');
+
+assert.match(localOffline,/function offlineStart\(\)/,'jogo offline local não possui início de partida');
+assert.match(wrapper,/id="offline"/,'botão offline não está disponível na tela inicial');
+assert.match(workflow,/npx cap sync android/,'APK não sincroniza os assets locais com Capacitor');
 
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');

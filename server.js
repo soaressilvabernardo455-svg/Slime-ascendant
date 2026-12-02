@@ -60,14 +60,14 @@ const srv=http.createServer(async(q,s)=>{
  if(path==='/health'&&q.method==='GET'){
   const now=Date.now();for(const [id,lastSeen] of presence)if(now-lastSeen>PRESENCE_TTL_MS)presence.delete(id);
   let connected=0,playing=0;for(const room of Object.values(rooms)){const count=Object.keys(room.ps||{}).length;connected+=count;if(room.started)playing+=count}
-  s.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':'same-origin'});
+  s.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':'*'});
   s.end(JSON.stringify({status:'ok',online:presence.size,players:connected,playing,rooms:Object.keys(rooms).length,uptime:Math.floor(process.uptime())}));return;
  }
  if(path==='/presence'&&q.method==='GET'){
   const key=new URL(q.url,'http://x').searchParams.get('id')||'';if(/^[a-zA-Z0-9_-]{12,64}$/.test(key)){const now=Date.now();for(const [id,lastSeen] of presence)if(now-lastSeen>PRESENCE_TTL_MS)presence.delete(id);presence.set(key,now);if(presence.size>10000)presence.delete(presence.keys().next().value)}
   s.writeHead(204,{'Cache-Control':'no-store'});s.end();return;
  }
- const assets={'/sw.js':['sw.js','application/javascript; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/cover.svg':['cover.svg','image/svg+xml'],'/polish.css':['polish.css','text/css; charset=utf-8']};
+ const assets={'/sw.js':['sw.js','application/javascript; charset=utf-8'],'/tutorial.js':['tutorial.js','application/javascript; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json; charset=utf-8'],'/icon.svg':['icon.svg','image/svg+xml'],'/cover.svg':['cover.svg','image/svg+xml'],'/polish.css':['polish.css','text/css; charset=utf-8']};
  if(assets[path]){
   const [file,type]=assets[path];
   try{s.writeHead(200,{'Content-Type':type,'Cache-Control':path==='/sw.js'?'no-cache':'public, max-age=86400','Service-Worker-Allowed':'/'});s.end(fs.readFileSync(__dirname+'/'+file));}

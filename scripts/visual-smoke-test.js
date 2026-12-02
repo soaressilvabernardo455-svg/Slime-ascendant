@@ -127,10 +127,10 @@ assert.match(html,/const enemyHp=x\.createLinearGradient/,'barra de vida dos mon
 assert.match(html,/class="version-pill">v5\.2<\/span>/,'versão visual do lobby não foi atualizada');
 
 
-assert.match(sw,/const SHELL=\['\/','\/tutorial\.js'/,'shell offline não inclui HTML e tutorial');
-assert.match(sw,/cache\.put\(new Request\(self\.location\.origin\+'\/'\),response\.clone\(\)\)/,'HTML principal não é salvo para uso offline');
-assert.match(sw,/cache\.match\('\/'\)\|\|await cache\.match\('\/index\.html'\)/,'navegação não recupera o jogo salvo sem internet');
-assert.match(sw,/if\(url\.pathname==='\/health'\|\|url\.pathname==='\/presence'\|\|url\.pathname\.startsWith\('\/api\/'\)\)return/,'rotas dinâmicas não estão protegidas contra cache');
+assert.match(worker,/const SHELL=\['\/','\/tutorial\.js'/,'shell offline não inclui HTML e tutorial');
+assert.match(worker,/cache\.put\(new Request\(self\.location\.origin\+'\/'\),response\.clone\(\)\)/,'HTML principal não é salvo para uso offline');
+assert.match(worker,/cache\.match\('\/'\)\|\|await cache\.match\('\/index\.html'\)/,'navegação não recupera o jogo salvo sem internet');
+assert.match(worker,/if\(url\.pathname==='\/health'\|\|url\.pathname==='\/presence'\|\|url\.pathname\.startsWith\('\/api\/'\)\)return/,'rotas dinâmicas não estão protegidas contra cache');
 
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');

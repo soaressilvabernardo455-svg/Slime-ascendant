@@ -154,6 +154,14 @@ assert.match(localOffline,/function offlineStart\(\)/,'jogo offline local não p
 assert.match(wrapper,/id="offline"/,'botão offline não está disponível na tela inicial');
 assert.match(workflow,/npx cap sync android/,'APK não sincroniza os assets locais com Capacitor');
 
+assert.match(html,/cavaleiro:\{hp:112/,'vida do Cavaleiro não foi rebalanceada');
+assert.match(html,/bossDashTicks=18/,'dash do chefe não foi implementado offline');
+assert.match(server,/bossDashTicks=18/,'dash do chefe não foi implementado online');
+assert.match(html,/rareCost:29/,'preço do Baú Épico ausente');
+assert.match(html,/rareCost:50/,'preço do Baú Mítico ausente');
+assert.match(html,/rareCost:75/,'preço do Baú Lendário ausente');
+assert.match(html,/S\.gf\|\|\[\]/,'efeitos de chão não são desenhados offline');
+assert.match(html,/orbMarked/,'marcas de orbe nos monstros ausentes');
 const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(scripts.length>0,'nenhum script inline encontrado');
 scripts.forEach((code,i)=>new vm.Script(code,{filename:'index-inline-'+(i+1)+'.js'}));

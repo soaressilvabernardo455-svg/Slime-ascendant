@@ -1,9 +1,11 @@
 {
-  "appId": "com.slimeascendent.game",
-  "appName": "Slime Ascendent",
+  "appId": "com.slimeascendant.game",
+  "appName": "Slime Ascendant",
   "webDir": "www",
   "server": {
-    "url": "https://slime-ascendant.onrender.com",
-    "errorPath": "offline.html"
+    "allowNavigation": ["slime-ascendant.onrender.com"]
+  },
+  "android": {
+    "allowMixedContent": false
   }
 }

@@ -60,7 +60,7 @@ assert.match(html,/chest-opening-stage/,'sequência animada de abertura de baú 
 assert.match(html,/RECOMPENSA DE /,'etapa de revelação de recompensa ausente');
 for(const rarity of ['comum','incomum','raro','epico','mitico','lendario'])assert.ok(html.includes("rarity:'"+rarity+"'"),'raridade de equipamento '+rarity+' ausente');
 assert.match(html,/const FIXED_PREMIUM_CHESTS=/,'pacotes premium de conteúdo fixo não foram definidos');
-assert.match(html,/REDEEM_CODES=Object\.freeze\(\{'1\.1\.1':\{co:500,rc:2,chest:'epico'\}\}\)/,'recompensa aleatória do código 1.1.1 ausente');
+assert.match(html,/REDEEM_CODES=Object\.freeze\(\{'1\.1\.1':\{co:500,rc:2,chest:'epico'\},'ASCENDANT5':\{co:1000,rc:1,chest:'raro'\}\}\)/,'recompensas dos códigos 1.1.1 e ASCENDANT5 ausentes');
 assert.match(html,/replace\(\/\[\^A-Z0-9\.\-\]\/g,''\)/,'normalização de códigos com pontos ausente');
 assert.match(html,/CHEST_WEIGHTS_PREMIUM=\{/,'tabelas de loot premium aleatório ausentes');
 assert.match(html,/function redeemCode\(/,'resgate de códigos ausente');

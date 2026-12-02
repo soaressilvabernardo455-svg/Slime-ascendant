@@ -106,6 +106,10 @@ assert.match(html,/const pad=112,grid=100,anchorX=Math\.floor\(cx\/grid\)\*grid,
 assert.match(html,/getContext\('2d',\{alpha:false\}\)/,'canvas auxiliar usa opções de contexto estáveis');
 assert.match(html,/function drawBiomeLandmark\(X,Y,map,h,ctx=x\)/,'marco do bioma não recebe contexto de desenho');
 assert.match(html,/function drawForestLandmark\(X,Y,h,ctx=x\)/,'marco da floresta não recebe contexto de desenho');
+const biomeRenderer=html.slice(html.indexOf('function drawBiomeLandmark'),html.indexOf('function drawForestLandmark'));
+const forestRenderer=html.slice(html.indexOf('function drawForestLandmark'),html.indexOf('function drawGround'));
+assert.doesNotMatch(biomeRenderer,/\\bx\\./,'marco do bioma não pode desenhar fora do contexto recebido');
+assert.doesNotMatch(forestRenderer,/\\bx\\./,'marco da floresta não pode desenhar fora do contexto recebido');
 assert.match(html,/drawBiomeLandmark\(0,0,map,h,ctx\)/,'marco do bioma não desenha no cache');
 assert.match(html,/drawForestLandmark\(0,0,h,ctx\)/,'marco da floresta não desenha no cache');
 assert.match(html,/id="run-board-health-fill"/,'barra vermelha de vida ausente do HUD');

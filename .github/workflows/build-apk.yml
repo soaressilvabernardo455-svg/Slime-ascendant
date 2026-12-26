@@ -1,22 +1,6 @@
 name: Build permanent Android APK
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'capacitor.config.json'
-      - 'www/**'
-      - 'index.html'
-      - 'tutorial.js'
-      - 'polish.css'
-      - 'sw.js'
-      - 'manifest.webmanifest'
-      - 'icon.svg'
-      - 'cover.svg'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/build-apk.yml'
-permissions:
+  workflow_dispatch:permissions:
   contents: write
 jobs:
   build-apk:

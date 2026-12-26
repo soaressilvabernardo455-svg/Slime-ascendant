@@ -1331,7 +1331,7 @@ function mon(c,X,Y,ty,t){
  c.drawImage(SPR[ty],sx,sy,Math.round(w*DPR)/DPR,Math.round(h*DPR)/DPR)}
 
 function drawBiomeLandmark(X,Y,map,h,ctx=x){
- ctx.save();ctx.translate(X,Y);const sc=1.08+(h%4)*.09;ctx.scale(sc,sc);
+ ctx.save();ctx.translate(X,Y);const sc=1.12+(h%4)*.10;ctx.scale(sc,sc);
  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,18,48,14,0,0,Math.PI*2);ctx.fill();
  if(map===0){
   // Árvores com copas em camadas, ruínas rúnicas e cogumelos luminescentes.
@@ -1402,7 +1402,7 @@ function drawGround(cx,cy,W,H,map,ctx=x){
   ctx.restore();
   const textureColor=map===0?'#b7e58a':map===1?'#ffe0a0':map===2?'#ffffff':'#e7a0a0',texX=((h>>>8)&127)-63,texY=((h>>>17)&63)-31;ctx.save();ctx.globalAlpha=.3;ctx.strokeStyle=textureColor;ctx.lineCap='round';if(map===0){ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-70+texX*.3,-18+texY*.2);ctx.quadraticCurveTo(-18+texX*.3,-31,40+texX*.3,-9+texY*.2);ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-45,-5);ctx.quadraticCurveTo(0,8,53,0);ctx.stroke()}else if(map===1){ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(texX*.35,texY*.3,92,25,-.18,0,Math.PI*2);ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(texX*.35,texY*.3,72,15,-.18,.2,2.8);ctx.stroke()}else if(map===2){ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-78+texX*.2,-12);ctx.quadraticCurveTo(-20+texX*.2,-31,65+texX*.2,-8);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-50,12);ctx.quadraticCurveTo(4,-2,58,9);ctx.stroke()}else{ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-55+texX*.2,-28);ctx.lineTo(-24+texX*.2,-6);ctx.lineTo(-7+texX*.2,-14);ctx.lineTo(25+texX*.2,8);ctx.lineTo(59+texX*.2,0);ctx.stroke();ctx.lineWidth=10;ctx.globalAlpha=.08;ctx.beginPath();ctx.ellipse(texX*.3,texY*.3,77,24,.1,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=.2;ctx.lineWidth=2.2;if(map===0){ctx.beginPath();ctx.moveTo(-52+texX*.2,18+texY*.1);ctx.quadraticCurveTo(-3,7+texY*.1,46,16);ctx.stroke();ctx.beginPath();ctx.moveTo(-35,22);ctx.lineTo(-29,12);ctx.moveTo(16,24);ctx.lineTo(21,13);ctx.stroke()}else if(map===1){ctx.beginPath();ctx.ellipse(texX*.25,texY*.25,56,12,-.18,.2,2.7);ctx.stroke();ctx.beginPath();ctx.moveTo(-42,18);ctx.quadraticCurveTo(-5,8,35,17);ctx.stroke()}else if(map===2){ctx.beginPath();ctx.moveTo(-40,17);ctx.lineTo(-18,7);ctx.lineTo(-5,15);ctx.moveTo(18,-17);ctx.lineTo(32,-8);ctx.lineTo(43,-15);ctx.stroke()}else{ctx.beginPath();ctx.moveTo(-44,16);ctx.lineTo(-21,3);ctx.lineTo(-7,11);ctx.lineTo(13,-2);ctx.moveTo(20,20);ctx.lineTo(35,8);ctx.lineTo(48,13);ctx.stroke()}ctx.globalAlpha=.14;ctx.lineWidth=1.6;ctx.lineJoin='round';if(map===0){ctx.beginPath();ctx.moveTo(-58,-24);ctx.quadraticCurveTo(-12,-39,49,-22);ctx.stroke();ctx.beginPath();ctx.moveTo(-60,29);ctx.quadraticCurveTo(-8,15,55,28);ctx.stroke()}else if(map===1){ctx.beginPath();ctx.ellipse(texX*.2,texY*.2,105,31,-.18,.15,2.95);ctx.stroke();ctx.beginPath();ctx.ellipse(texX*.2,texY*.2,88,22,-.18,.2,2.8);ctx.stroke()}else if(map===2){ctx.beginPath();ctx.moveTo(-66,-23);ctx.lineTo(-32,-34);ctx.lineTo(-4,-20);ctx.lineTo(28,-32);ctx.lineTo(61,-17);ctx.stroke();ctx.beginPath();ctx.moveTo(-53,27);ctx.lineTo(-21,14);ctx.lineTo(8,25);ctx.lineTo(42,12);ctx.stroke()}else{ctx.beginPath();ctx.moveTo(-58,-20);ctx.lineTo(-32,-34);ctx.lineTo(-7,-18);ctx.lineTo(19,-31);ctx.lineTo(53,-14);ctx.stroke();ctx.beginPath();ctx.moveTo(-47,25);ctx.lineTo(-19,9);ctx.lineTo(9,20);ctx.lineTo(37,5);ctx.stroke()}ctx.restore();
   if(map===0){
-   if((h&3)===0)drawForestLandmark(0,0,h,ctx);
+   if((h&1)===0)drawForestLandmark(0,0,h,ctx);
    else{
     ctx.fillStyle='#45634a';ctx.beginPath();ctx.ellipse(-32,7,16,10,-.2,0,Math.PI*2);ctx.ellipse(-14,2,13,9,.3,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#91c46b';ctx.beginPath();ctx.ellipse(-35,2,7,3,-.3,0,Math.PI*2);ctx.ellipse(-12,-3,6,3,.3,0,Math.PI*2);ctx.fill();
@@ -1412,7 +1412,7 @@ function drawGround(cx,cy,W,H,map,ctx=x){
    const dune=ctx.createLinearGradient(-130,-48,120,55);dune.addColorStop(0,'#f7d99a66');dune.addColorStop(.55,'#e8b45b44');dune.addColorStop(1,'#8b552c00');
    ctx.fillStyle=dune;ctx.beginPath();ctx.ellipse(0,0,165,76,-.14,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle='#ffe5ad55';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(4,-7,140,52,-.16,.2,2.85);ctx.stroke();
-   if((h&3)===0)drawBiomeLandmark(0,0,map,h,ctx);
+   if((h&1)===0)drawBiomeLandmark(0,0,map,h,ctx);
    else{
     ctx.fillStyle='#845435';ctx.strokeStyle='#d6a16a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-35,24);ctx.lineTo(-25,-13);ctx.lineTo(-5,-27);ctx.lineTo(19,-13);ctx.lineTo(31,22);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#397d43';ctx.strokeStyle='#205632';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(49,22);ctx.lineTo(48,-19);ctx.quadraticCurveTo(50,-29,58,-25);ctx.quadraticCurveTo(65,-23,62,-14);ctx.lineTo(62,-5);ctx.lineTo(72,-10);ctx.lineTo(76,-3);ctx.lineTo(63,5);ctx.lineTo(63,22);ctx.closePath();ctx.fill();ctx.stroke();
@@ -1420,7 +1420,7 @@ function drawGround(cx,cy,W,H,map,ctx=x){
   }else if(map===2){
    const snow=ctx.createRadialGradient(0,-8,8,0,0,145);snow.addColorStop(0,'#f6fdffbb');snow.addColorStop(.62,'#e5f6ff66');snow.addColorStop(1,'#c4e9f300');ctx.fillStyle=snow;ctx.beginPath();ctx.ellipse(0,0,155,74,.16,0,Math.PI*2);ctx.fill();
    ctx.fillStyle='#70b9d555';ctx.beginPath();ctx.ellipse(38,15,68,25,-.22,0,Math.PI*2);ctx.fill();
-   if((h&3)===0)drawBiomeLandmark(0,0,map,h,ctx);
+   if((h&1)===0)drawBiomeLandmark(0,0,map,h,ctx);
    else{
     ctx.fillStyle='#2e6680';ctx.strokeStyle='#c8f1ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,25);ctx.lineTo(-15,-22);ctx.lineTo(-4,-45);ctx.lineTo(4,-18);ctx.lineTo(21,25);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#f8fdff';ctx.beginPath();ctx.ellipse(0,25,54,11,-.1,0,Math.PI*2);ctx.fill();
@@ -1430,7 +1430,7 @@ function drawGround(cx,cy,W,H,map,ctx=x){
    ctx.fillStyle=basalt;ctx.beginPath();ctx.ellipse(0,0,162,78,-.12,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle='#ff743344';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(-120,32);ctx.quadraticCurveTo(-66,-35,-10,5);ctx.quadraticCurveTo(55,48,125,-27);ctx.stroke();
    ctx.strokeStyle='#ffc36b88';ctx.lineWidth=3;ctx.stroke();
-   if((h&3)===0)drawBiomeLandmark(0,0,map,h,ctx);
+   if((h&1)===0)drawBiomeLandmark(0,0,map,h,ctx);
    else{
     ctx.fillStyle='#272033';ctx.strokeStyle='#9c6b73';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-45,23);ctx.lineTo(-31,-25);ctx.lineTo(-7,-35);ctx.lineTo(10,-15);ctx.lineTo(34,-29);ctx.lineTo(50,17);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#ff8b42';ctx.shadowColor='#ff5b25';ctx.shadowBlur=13;ctx.beginPath();ctx.ellipse(10,17,20,5,.05,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;

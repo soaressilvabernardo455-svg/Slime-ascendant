@@ -2628,7 +2628,7 @@ function draw(t){requestAnimationFrame(draw);renderStage='estado';
    if(groundCacheCanvas){groundCacheCanvas.width=groundCacheCanvas.width;groundCacheCanvas.height=groundCacheCanvas.height;groundCacheKey='';groundCacheX=NaN;groundCacheY=NaN}
    resetGameCanvas();
   }catch(resetError){console.error('[Slime Ascendant] falha ao reiniciar o canvas:',resetError)}
-
+ }
 }
 $('n').value=SV.name;setGameState('LOBBY');lobby();requestAnimationFrame(draw);
 if('serviceWorker' in navigator && location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}))}

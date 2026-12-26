@@ -1369,7 +1369,7 @@ function drawBiomeLandmark(X,Y,map,h,ctx=x){
  ctx.restore();
 }
 function drawForestLandmark(X,Y,h,ctx=x){
- ctx.save();ctx.translate(X,Y);
+ ctx.save();ctx.translate(X,Y);const sc=1.12+(h%4)*.10;ctx.scale(sc,sc);
  ctx.fillStyle='#071b1055';ctx.beginPath();ctx.ellipse(0,20,54,15,0,0,Math.PI*2);ctx.fill();
  const stone=ctx.createLinearGradient(-35,-24,38,25);stone.addColorStop(0,'#9cae80');stone.addColorStop(.5,'#647b56');stone.addColorStop(1,'#344b39');
  ctx.fillStyle=stone;ctx.strokeStyle='#263f30';ctx.lineWidth=2;

@@ -168,4 +168,16 @@ scripts.forEach((code,i)=>new vm.Script(code,{filename:'index-inline-'+(i+1)+'.j
 new vm.Script(tutorial,{filename:'tutorial.js'});
 new vm.Script(worker,{filename:'sw.js'});
 new vm.Script(server,{filename:'server.js'});
+const spriteBuilder=html.slice(html.indexOf('function mkS(ty){'),html.indexOf('\nfunction mon(c,X,Y,ty,t)'));
+const paletteBlock=spriteBuilder.match(/const palettes=\[([\s\S]*?)\n \];/);
+assert.ok(paletteBlock,'paletas dos monstros não foram encontradas');
+assert.equal((paletteBlock[1].match(/\['#[0-9a-f]{6}'/gi)||[]).length,24,'cada um dos 24 monstros deve ter uma paleta própria');
+for(let type=9;type<24;type++)assert.match(spriteBuilder,new RegExp('ty==='+type+'\\)\\{'),'silhueta especial '+type+' ausente');
+assert.match(spriteBuilder,/if\(!Number\.isInteger\(ty\)\|\|ty<0\|\|ty>=24\)/,'mkS deve rejeitar tipos inválidos');
+assert.match(spriteBuilder,/const p=palettes\[ty\]/,'sprite deve usar a paleta específica do tipo');
+assert.doesNotMatch(spriteBuilder,/palettes\[ty\]\|\|palettes\[0\]/,'sprite não pode mascarar paleta ausente usando a primeira');
+assert.match(html,/const INVALID_MONSTER_TYPES=new Set\(\)/,'tipos inválidos devem ser avisados uma única vez');
+assert.match(html,/monstro ignorado: tipo inválido/,'renderer deve avisar quando ignora tipo inválido');
+assert.match(html,/if\(!Number\.isInteger\(ty\)\|\|ty<0\|\|ty>=SPR\.length\|\|!SPR\[ty\]\)/,'renderer deve validar índice antes de acessar sprite');
+assert.equal(html,localOffline,'arquivo offline deve acompanhar exatamente o HTML principal');
 console.log('Visual smoke tests passaram: HTML/JS, tutorial, 3 níveis gráficos, VFX, HUD e cache offline.');

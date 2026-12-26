@@ -582,6 +582,14 @@ button:not(:disabled):active{transform:translateY(1px) scale(.965)}
 .tab-panel{animation:cardRise .24s ease-out both}
 @media(prefers-reduced-motion:reduce){#m.lobby-screen:after,.tab-panel{animation:none!important}button{transition:none!important}}
 
+
+/* Identificação grande e clara da tela de lobby */
+.lobby-title{position:absolute;z-index:1;top:clamp(78px,14vh,112px);left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;pointer-events:none;color:#f0fff3;text-shadow:0 5px 18px #000d,0 0 28px #63e88b66}
+.lobby-title>span{display:block;font-size:clamp(2.8rem,11vw,5.8rem);font-weight:1000;line-height:.95;letter-spacing:.12em;-webkit-text-stroke:1px #b8ffd0aa;background:linear-gradient(180deg,#f3fff6 8%,#8df5a9 58%,#39b96a 100%);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 5px 2px #06190d)}
+.lobby-title small{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:clamp(.55rem,1.8vw,.72rem);font-weight:850;letter-spacing:.12em;color:#e3f8e8;text-shadow:0 2px 9px #000}
+.lobby-title small b{font-weight:800;letter-spacing:0;border-left:1px solid #ffffff70;padding-left:8px}
+.lobby-title .live-dot{width:8px;height:8px;flex:0 0 8px}
+@media(max-height:620px){.lobby-title{top:76px}.lobby-title>span{font-size:clamp(2.5rem,9vw,4.2rem)}.lobby-title small{margin-top:5px}}
 </style><link rel="stylesheet" href="/polish.css?v=4"></head><body>
 <canvas id="c"></canvas><div id="item-hud" aria-label="Itens equipados"></div><button id="item-toggle" type="button" aria-label="Abrir inventário" aria-expanded="false" onclick="toggleItemInventory()"><span class="item-toggle-icon">🎒</span><span id="item-count" class="item-count">0</span></button><div id="fps-indicator" aria-live="off">FPS …</div><div id="ping-indicator" aria-live="off">PING …</div><div id="run-board" aria-live="off"><div class="run-board-top"><b id="run-board-wave">ONDA 1</b><b id="run-board-time">TEMPO 00:00</b></div><div id="run-board-boss">Próximo chefe em 02:30</div><div id="run-board-boss-bar" class="h"><i></i></div><div class="run-board-xp"><div class="run-board-xp-track"><i id="run-board-xp-fill"></i></div><span id="run-board-xp-text">XP 0/100</span><b id="run-board-currency">🪙 0 · 💎 0</b></div><div class="run-board-stats"><span id="run-board-level">NÍVEL 1</span><span id="run-board-health">VIDA 100/100</span><span id="run-board-enemies">INIMIGOS PRÓXIMOS 0</span></div><div class="run-board-health-track" id="run-board-health-track" role="progressbar" aria-label="Vida do jogador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="run-board-health-fill"></i></div></div><button id="ex" aria-label="Voltar ao lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Lobby</span></button>
 <div id="m" class="lobby-screen">
@@ -595,7 +603,7 @@ button:not(:disabled):active{transform:translateY(1px) scale(.965)}
    <div id="account-logged" class="account-logged h"><button id="account-user" class="account-user">Minha conta　⌄</button><div id="account-dropdown" class="account-dropdown h"><div id="account-status">Não conectado</div><button id="account-profile-open">Meu perfil</button><button id="account-logout">Sair da conta</button><button id="account-delete-open" class="account-delete-open">Excluir conta</button></div></div>
   </div>
  </header>
- <div class="lobby-tagline"><span class="live-dot"></span> SUA AVENTURA COMEÇA AQUI <span class="tagline-map" id="lobby-map-name">🌲 Floresta Antiga</span></div>
+ <div class="lobby-title" aria-label="Lobby do jogo"><span>LOBBY</span><small><i class="live-dot"></i> SUA AVENTURA COMEÇA AQUI <b id="lobby-map-name">🌲 Floresta Antiga</b></small></div>
  <section id="tab-panels">
   <div id="tj" class="tab-panel glass">
    <div class="panel-eyebrow">CENTRAL DE PARTIDA</div><h2>Preparado para a aventura?</h2>

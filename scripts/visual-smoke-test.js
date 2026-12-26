@@ -31,6 +31,9 @@ assert.match(html,/updateAdaptiveVfx\(currentFps\)/,'medição de FPS não atual
 assert.match(html,/S\.g\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de gemas fora da tela não é ignorada');
 assert.match(html,/\(S\.hr\|\|\[\]\)\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de cura fora da tela não é ignorada');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
+assert.match(html,/class="lobby-title"[\s\S]*?LOBBY[\s\S]*?id="lobby-map-name"/,'identificação grande do lobby ausente');
+assert.match(html,/\.lobby-title>span\{[\s\S]*?font-size:clamp\(2\.8rem,11vw,5\.8rem\)/,'título do lobby não está em tamanho grande e responsivo');
+
 assert.match(html,/href="\/polish\.css\?v=4"/,'CSS de polimento atualizado não foi ligado');
 assert.match(html,/src="\/tutorial\.js"\s+defer/,'tutorial não está carregado');
 assert.match(html,/const ambientCount=0;/,'partículas ambientais decorativas precisam continuar desligadas');

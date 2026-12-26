@@ -1,4 +1,5 @@
 'use strict';
+// Reexecuta a suíte após sincronizar o HTML principal e a cópia offline.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');

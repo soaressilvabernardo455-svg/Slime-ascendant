@@ -2296,6 +2296,7 @@ function resizeGame(){lastLobbyBgKey='';cv.width=Math.round(innerWidth*DPR);cv.h
 onresize=resizeGame;resizeGame();
 function resetGameCanvas(){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.shadowBlur=0;x.shadowColor='transparent';x.clearRect(0,0,cv.width,cv.height);x.setTransform(DPR,0,0,DPR,0,0);x.beginPath()}
 const fpsNode=$('fps-indicator');let runBoardSecond=-1,runBoardWave=-1,lastPlayerSnapshot=null,lastBossActive=false,runBoardLastUpdate=0;
+let lastRenderError='';
 function updateRunBoard(snapshot){
  const board=$('run-board'),active=GAME_STATE==='PLAYING'||GAME_STATE==='GAMEOVER';
  if(board.style.display!==(active?'block':'none'))board.style.display=active?'block':'none';
@@ -2451,6 +2452,7 @@ function draw(t){requestAnimationFrame(draw);
  const targetFps=SV.quality===0?30:SV.quality===1?45:60;
  if(lastDrawAt&&t-lastDrawAt<1000/targetFps)return;
  lastDrawAt=t;
+ try{
  if(!S){
   if(fpsNode)fpsNode.style.display='none';
   fpsStart=0;fpsFrames=0;
@@ -2571,6 +2573,8 @@ function draw(t){requestAnimationFrame(draw);
   else{x.save();x.beginPath();x.moveTo(a-cx,b-cy);for(let i=1;i<5;i++){const u=i/5;x.lineTo(a+(c-a)*u-cx+Math.sin((a+b+c+d+i*97)*.013)*8,b+(d-b)*u-cy+Math.cos((a+b+c+d+i*97)*.017)*8)}x.lineTo(c-cx,d-cy);x.strokeStyle='#fde047';if(glow){x.shadowColor='#facc15';x.shadowBlur=10}x.lineWidth=4;x.stroke();x.shadowBlur=0;x.strokeStyle='#ffffff';x.lineWidth=1.5;x.stroke();x.restore()}
  });
  x.textAlign='center';x.font='11px sans-serif';
+ // Isola a camada de atores do estado visual deixado pelos efeitos anteriores.
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.shadowBlur=0;x.shadowColor='transparent';x.setLineDash([]);
  const activeRemoteIds=new Set();
  if(GAME_STATE==='PLAYING'||GAME_STATE==='GAMEOVER') S.p.forEach(q=>{const m2=q.id==me;let worldX=q.x,worldY=q.y,rlx=0,rly=0,rmoving=false;
   if(m2){worldX=pp.x;worldY=pp.y}else{activeRemoteIds.add(q.id);let rp=remotePlayers.get(q.id);if(!rp||Math.hypot(q.x-rp.x,q.y-rp.y)>120){rp={x:q.x,y:q.y,lx:0,ly:0,m:false};remotePlayers.set(q.id,rp)}else{const dx=q.x-rp.x,dy=q.y-rp.y,d=Math.hypot(dx,dy);rp.x+=dx*.32;rp.y+=dy*.32;rp.m=d>.8;if(d>.8){rp.lx=dx/d;rp.ly=dy/d}}worldX=rp.x;worldY=rp.y;rlx=rp.lx;rly=rp.ly;rmoving=rp.m}
@@ -2591,7 +2595,38 @@ function draw(t){requestAnimationFrame(draw);
  if(S.o||S.win){const endKey=S.win?'win':'lose';if(lastEndSoundState!==endKey){lastEndSoundState=endKey;playSfx(S.win?'victory':'gameover');haptic(S.win?[40,35,75]:[60,40,60])}if(GAME_STATE!=='GAMEOVER')setGameState('GAMEOVER');const endTitle=S.win?'Vitória! Arena concluída':'Fim de jogo',resultText=(S.win?'Você sobreviveu aos 10 minutos na onda ':'Você chegou à onda ')+S.w+'! Recorde: onda '+SV.best,fimTitle=$('fim').querySelector('h1');if(fimTitle&&fimTitle.textContent!==endTitle)fimTitle.textContent=endTitle;if($('fim').style.display!=='flex')$('fim').style.display='flex';if($('fr').textContent!==resultText)$('fr').textContent=resultText;const fimStats=$('fim-stats');if(fimStats){const secs=Math.max(0,Math.floor((Number(S.time)||0)/30)),fmm=String(Math.floor(secs/60)).padStart(2,'0'),fss=String(secs%60).padStart(2,'0'),statsKey=S.w+'|'+SV.best+'|'+p.l+'|'+secs+'|'+p.co+'|'+p.cr;if(fimStats.dataset.key!==statsKey){fimStats.dataset.key=statsKey;fimStats.innerHTML='<div class="fim-stat"><b>'+S.w+'</b><small>Onda alcançada</small></div><div class="fim-stat"><b>'+SV.best+'</b><small>Seu recorde</small></div><div class="fim-stat"><b>'+p.l+'</b><small>Nível final</small></div><div class="fim-stat"><b>'+fmm+':'+fss+'</b><small>Tempo</small></div><div class="fim-stat"><b>🪙 '+(p.dev?'∞':p.co)+'</b><small>Moedas na partida</small></div><div class="fim-stat"><b>💎 '+(p.dev?'∞':p.cr)+'</b><small>Cristais na partida</small></div><div class="fim-stat"><b>💠 '+(p.dev?'∞':(p.rc||0))+'</b><small>Cristais raros</small></div><div class="fim-stat"><b>🎁 '+(p.matchBonus?'+'+p.matchBonus.coins+' 🪙':'—')+'</b><small>'+(p.matchBonus?'BÔNUS FINAL · +'+p.matchBonus.crystals+' 💎 · +'+p.matchBonus.rareCrystals+' 💠':'Bônus de 10 minutos')+'</small></div>'}}}
  else if(p.d)x.fillText('Você caiu! Espere os amigos.',W/2,128);
  else if(S.pa&&!p.ch)x.fillText('Jogo pausado: alguém escolhe uma melhoria',W/2,128);
- const key=p.ch?p.ch.join():'';if(key!=last){last=key;ui(p)}}
+ const key=p.ch?p.ch.join():'';if(key!=last){last=key;ui(p)}
+ }catch(error){
+  const message=String(error&&error.message||error||'erro desconhecido');
+  if(message!==lastRenderError){lastRenderError=message;console.error('[Slime Ascendant] falha no desenho principal; ativando desenho de segurança:',error)}
+  try{
+   resetGameCanvas();
+   const W=innerWidth,H=innerHeight,snap=S,own=snap&&Array.isArray(snap.p)?(snap.p.find(q=>q.id==me)||snap.p[0]):null;
+   if(own&&Number.isFinite(Number(own.x))&&Number.isFinite(Number(own.y))){
+    const ox=Number(own.x),oy=Number(own.y);
+    x.save();x.translate(W/2-ox,H/2-oy);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';
+    for(const enemy of Array.isArray(snap.e)?snap.e:[]){
+     if(!Array.isArray(enemy)||!Number.isFinite(Number(enemy[0]))||!Number.isFinite(Number(enemy[1])))continue;
+     const radius=Math.max(7,Math.min(30,Number(ER[enemy[2]])||10));
+     x.fillStyle=Number(enemy[4])>0?'#fb7185':'#ef4444';x.strokeStyle='#fee2e2';x.lineWidth=2;
+     x.beginPath();x.arc(Number(enemy[0]),Number(enemy[1]),radius,0,Math.PI*2);x.fill();x.stroke();
+    }
+    for(const player of Array.isArray(snap.p)?snap.p:[]){
+     if(!Number.isFinite(Number(player.x))||!Number.isFinite(Number(player.y)))continue;
+     x.fillStyle=CO[player.c]||'#4ade80';x.strokeStyle=player.id==me?'#fef08a':'#ffffff';x.lineWidth=player.id==me?4:2;
+     x.beginPath();x.ellipse(Number(player.x),Number(player.y),22,17,0,0,Math.PI*2);x.fill();x.stroke();
+    }
+    x.restore();
+    x.fillStyle='#fff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText('Modo de segurança visual ativo',W/2,28);
+   }else{
+    x.fillStyle='#fff';x.font='bold 14px system-ui';x.textAlign='center';x.fillText('Recuperando a tela do jogo…',W/2,H/2);
+   }
+  }catch(fallbackError){
+   console.error('[Slime Ascendant] falha também no desenho de segurança:',fallbackError);
+   resetGameCanvas();
+  }
+ }
+}
 $('n').value=SV.name;setGameState('LOBBY');lobby();requestAnimationFrame(draw);
 if('serviceWorker' in navigator && location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}))}
 </script><script src="/tutorial.js" defer></script></body></html>

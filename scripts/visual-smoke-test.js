@@ -124,6 +124,8 @@ assert.match(css,/#ef4444/,'barra de vida não usa vermelho');
 
 
 assert.match(html,/const drawX=Math\.round\(\(anchorX-cx-pad\)\*DPR\)\/DPR/,'cache do terreno não alinha o desenho aos pixels físicos');
+assert.match(forestRenderer,/const sc=1\.12\+\(h%4\)\*\.10;ctx\.scale\(sc,sc\)/,'marco da floresta deve usar a escala dos demais biomas');
+assert.match(server,/r\.groundFx=\[\];r\.tornados=\[\]/,'reset da sala deve limpar efeitos de chão e tornados');
 assert.match(html,/const cx=Math\.round\(\(pp\.x-W\/2\+shakeX\)\*DPR\)\/DPR/,'câmera não está alinhada aos pixels físicos');
 assert.match(html,/px=Math\.round\(px\*DPR\)\/DPR/,'sprite do jogador não está alinhado aos pixels físicos');
 assert.match(html,/const sx=Math\.round\(\(X-w\/2\)\*DPR\)\/DPR/,'sprites dos monstros não estão alinhados aos pixels físicos');

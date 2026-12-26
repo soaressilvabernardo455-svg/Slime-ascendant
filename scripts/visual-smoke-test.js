@@ -194,5 +194,5 @@ assert.match(html,/if\(!Number\.isInteger\(ty\)\|\|ty<0\|\|ty>=SPR\.length\|\|!S
 assert.equal(html,localOffline,'arquivo offline deve acompanhar exatamente o HTML principal');
 assert.match(html,/x\.globalAlpha=1;x\.globalCompositeOperation='source-over';x\.filter='none';x\.shadowBlur=0;x\.shadowColor='transparent';x\.setLineDash\(\[\]\)/,'camada de atores deve restaurar o estado visual');
 assert.match(html,/falha no desenho principal:/,'renderer deve capturar falhas e diagnosticar a recuperação');
-assert.match(html,/Modo de segurança visual ativo/,'renderer deve manter jogadores e monstros visíveis no fallback');
+assert.doesNotMatch(html,/Modo de segurança visual ativo/,'fallback de formas simplificadas não deve substituir os sprites originais');
 console.log('Visual smoke tests passaram: HTML/JS, tutorial, 3 níveis gráficos, VFX, HUD e cache offline.');

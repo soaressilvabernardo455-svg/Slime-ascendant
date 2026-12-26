@@ -31,6 +31,12 @@ assert.match(html,/updateAdaptiveVfx\(currentFps\)/,'medição de FPS não atual
 assert.match(html,/S\.g\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de gemas fora da tela não é ignorada');
 assert.match(html,/\(S\.hr\|\|\[\]\)\.forEach\(\(\[a,b\]\)=>\{if\(a<cx-40\|\|a>cx\+W\+40\|\|b<cy-40\|\|b>cy\+H\+40\)return/,'coleta de cura fora da tela não é ignorada');
 assert.match(html,/id="nav-tabs"/,'navegação do lobby ausente');
+assert.match(html,/renderStage='terreno'/,'diagnóstico do estágio de terreno ausente');
+assert.match(html,/cv\.width=cv\.width;cv\.height=cv\.height/,'recuperação do contexto Canvas não reinicia a pilha de desenho');
+assert.match(html,/groundCacheKey='';groundCacheX=NaN;groundCacheY=NaN/,'recuperação do cache de cenário ausente');
+assert.doesNotMatch(html,/Modo de segurança visual ativo/,'fallback de bolas simplificadas não deve substituir os personagens');
+assert.match(html,/Falha visual em '\+renderStage/,'mensagem de diagnóstico visual ausente');
+
 assert.match(html,/class="lobby-title"[\s\S]*?LOBBY[\s\S]*?id="lobby-map-name"/,'identificação grande do lobby ausente');
 assert.match(html,/\.lobby-title>span\{[\s\S]*?font-size:clamp\(2\.8rem,11vw,5\.8rem\)/,'título do lobby não está em tamanho grande e responsivo');
 

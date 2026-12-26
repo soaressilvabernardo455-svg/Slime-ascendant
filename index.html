@@ -2304,7 +2304,7 @@ function resizeGame(){lastLobbyBgKey='';cv.width=Math.round(innerWidth*DPR);cv.h
 onresize=resizeGame;resizeGame();
 function resetGameCanvas(){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.shadowBlur=0;x.shadowColor='transparent';x.clearRect(0,0,cv.width,cv.height);x.setTransform(DPR,0,0,DPR,0,0);x.beginPath()}
 const fpsNode=$('fps-indicator');let runBoardSecond=-1,runBoardWave=-1,lastPlayerSnapshot=null,lastBossActive=false,runBoardLastUpdate=0;
-let lastRenderError='';
+let lastRenderError='',renderStage='inicio',renderErrorUntil=0;
 function updateRunBoard(snapshot){
  const board=$('run-board'),active=GAME_STATE==='PLAYING'||GAME_STATE==='GAMEOVER';
  if(board.style.display!==(active?'block':'none'))board.style.display=active?'block':'none';
@@ -2455,7 +2455,7 @@ function drawWorldParticles(cx,cy,W,H,map,dt){
   x.restore();
  }
 }
-function draw(t){requestAnimationFrame(draw);
+function draw(t){requestAnimationFrame(draw);renderStage='estado';
  if(document.hidden){lastDrawAt=0;fpsStart=0;fpsFrames=0;if(fpsNode)fpsNode.style.display='none';return}
  const targetFps=SV.quality===0?30:SV.quality===1?45:60;
  if(lastDrawAt&&t-lastDrawAt<1000/targetFps)return;
@@ -2497,11 +2497,12 @@ function draw(t){requestAnimationFrame(draw);
  const ex=p.x-pp.x,ey=p.y-pp.y,err=Math.hypot(ex,ey);if(err>1.5){const corr=err>50 ? .35 : .22;pp.x+=ex*corr;pp.y+=ey*corr}
  const shakeX=screenShake>.2?(Math.random()-.5)*2*screenShake:0,shakeY=screenShake>.2?(Math.random()-.5)*2*screenShake:0;if(screenShake>0){screenShake*=Math.pow(.84,dt);if(screenShake<.15)screenShake=0}
  const cx=Math.round((pp.x-W/2+shakeX)*DPR)/DPR,cy=Math.round((pp.y-H/2+shakeY)*DPR)/DPR;
- const T=TH[S.mp|0],glow=SV.quality>0;resetGameCanvas();x.imageSmoothingEnabled=true;x.save();drawCachedGround(cx,cy,W,H,S.mp|0,t);
+ const T=TH[S.mp|0],glow=SV.quality>0;renderStage='terreno';resetGameCanvas();x.imageSmoothingEnabled=true;x.save();drawCachedGround(cx,cy,W,H,S.mp|0,t);
  if(S.arena){const arena=Array.isArray(S.arena)?{x:S.arena[0],y:S.arena[1],radius:S.arena[2]}:S.arena;if(arena&&Number.isFinite(arena.radius)){const ax=arena.x-cx,ay=arena.y-cy;x.save();x.strokeStyle='#fb7185';x.globalAlpha=.78;x.lineWidth=5;if(glow){x.shadowColor='#fb7185';x.shadowBlur=15}x.setLineDash([16,10]);x.beginPath();x.arc(ax,ay,arena.radius,0,Math.PI*2);x.stroke();x.setLineDash([]);x.shadowBlur=0;x.globalAlpha=.32;x.lineWidth=12;x.strokeStyle='#fecaca';x.beginPath();x.arc(ax,ay,arena.radius-7,0,Math.PI*2);x.stroke();x.restore()}}
  S.g.forEach(([a,b])=>{if(a<cx-40||a>cx+W+40||b<cy-40||b>cy+H+40)return;const o=Math.sin(t/260+a)*2,X=a-cx,Y=b-cy+o;x.save();x.globalAlpha=.98;if(glow){x.shadowColor='#67e8f9';x.shadowBlur=12}if(SV.quality===0){x.fillStyle='#22d3ee'}else{const gem=x.createRadialGradient(X-3,Y-4,1,X,Y,10);gem.addColorStop(0,'#ffffff');gem.addColorStop(.3,'#a5f3fc');gem.addColorStop(.72,'#22d3ee');gem.addColorStop(1,'#0e7490');x.fillStyle=gem;}x.beginPath();x.moveTo(X,Y-10);x.lineTo(X+7,Y-1);x.lineTo(X,Y+9);x.lineTo(X-7,Y-1);x.closePath();x.fill();x.strokeStyle='#e0fcff';x.lineWidth=1.2;x.stroke();x.restore()});
  (S.hr||[]).forEach(([a,b])=>{if(a<cx-40||a>cx+W+40||b<cy-40||b>cy+H+40)return;const X=a-cx,Y=b-cy+Math.sin(t/150+a)*2;x.save();if(glow){x.shadowColor='#fb7185';x.shadowBlur=7}x.fillStyle='#f43f5e';x.beginPath();x.moveTo(X,Y+6);x.bezierCurveTo(X-3,Y+3,X-9,Y-2,X-7,Y-7);x.bezierCurveTo(X-5,Y-12,X,Y-10,X,Y-6);x.bezierCurveTo(X,Y-10,X+5,Y-12,X+7,Y-7);x.bezierCurveTo(X+9,Y-2,X+3,Y+3,X,Y+6);x.closePath();x.fill();x.shadowBlur=0;x.fillStyle='#fecdd3';x.beginPath();x.arc(X-3,Y-6,1.5,0,Math.PI*2);x.fill();x.restore()});
  (S.gf||[]).forEach(([a,b,radius,kind,life])=>{const X=a-cx,Y=b-cy;if(X<-radius-40||X>W+radius+40||Y<-radius-40||Y>H+radius+40)return;x.save();x.globalAlpha=.24;x.translate(X,Y);if(kind==='fire'){const flame=x.createRadialGradient(0,0,2,0,0,radius);flame.addColorStop(0,'#fff2a0aa');flame.addColorStop(.45,'#fb923c88');flame.addColorStop(1,'#ef444400');x.fillStyle=flame;x.beginPath();x.ellipse(0,0,radius*.9,radius*.62,0,0,Math.PI*2);x.fill()}else{x.strokeStyle='#bef264';x.fillStyle='#a3e63522';x.lineWidth=2.5;x.beginPath();x.arc(0,0,radius*.78,0,Math.PI*2);x.fill();x.stroke();for(let n=0;n<8;n++){const a=n*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*radius*.35,Math.sin(a)*radius*.35);x.lineTo(Math.cos(a)*radius,Math.sin(a)*radius);x.stroke()}}x.restore()});
+ renderStage='monstros';
  S.e.forEach(([a,b,ty,h,bossTier,orbMarked])=>{if(a<cx-110||a>cx+W+110||b<cy-110||b>cy+H+110)return;const X=a-cx,Y=b-cy,s=ER[ty],boss=Number(bossTier)||0;if(orbMarked){x.save();x.strokeStyle='#c4b5fd';x.globalAlpha=.82;x.lineWidth=2;x.beginPath();x.arc(X,Y,s+8+Math.sin(t/90)*2,0,Math.PI*2);x.stroke();x.fillStyle='#ddd6fe';x.beginPath();x.arc(X-s*.72,Y-s*.35,4,0,Math.PI*2);x.arc(X+s*.72,Y+s*.35,4,0,Math.PI*2);x.fill();x.restore()}if(boss){x.save();x.globalAlpha=.2+Math.sin(t/150)*.06;x.fillStyle='#fb7185';x.beginPath();x.arc(X,Y,s*2.5,0,Math.PI*2);x.fill();x.restore();x.save();x.translate(X,Y);x.scale(1.85,1.85);mon(x,0,0,ty,t);x.restore();x.save();x.translate(X,Y);x.fillStyle='#7f1d1d';x.strokeStyle='#fecaca';x.lineWidth=2.5;x.beginPath();x.moveTo(-s*.9,-s*.95);x.lineTo(-s*.55,-s*1.7);x.lineTo(-s*.15,-s*1.15);x.lineTo(s*.15,-s*1.75);x.lineTo(s*.52,-s*1.15);x.lineTo(s*.9,-s*.95);x.closePath();x.fill();x.stroke();x.strokeStyle='#fda4af';x.lineWidth=3;x.beginPath();x.moveTo(-s*1.45,s*.55);x.lineTo(-s*.9,s*1.05);x.lineTo(0,s*1.22);x.lineTo(s*.9,s*1.05);x.lineTo(s*1.45,s*.55);x.stroke();x.restore();x.save();x.strokeStyle='#fecaca';if(glow){x.shadowColor='#ef4444';x.shadowBlur=14}x.lineWidth=3;x.beginPath();x.arc(X,Y,s*1.95+Math.sin(t/130)*3,0,Math.PI*2);x.stroke();x.shadowBlur=0;x.fillStyle='#fff1f2';x.font='900 12px system-ui';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#450a0a';x.strokeText('BOSS '+boss,X,Y-s*2.45-10);x.fillText('BOSS '+boss,X,Y-s*2.45-10);x.restore()}else mon(x,X,Y,ty,t);
   if(h<1||ty==3){
    const hpRatio=Math.max(0,Math.min(1,Number(h)||0)),barW=boss?Math.max(86,s*3.2):Math.max(26,s*2),barH=boss?7:4,oy=boss?s*2.65+18:ty==3?s*2+6:s+8;
@@ -2583,6 +2584,7 @@ function draw(t){requestAnimationFrame(draw);
  x.textAlign='center';x.font='11px sans-serif';
  // Isola a camada de atores do estado visual deixado pelos efeitos anteriores.
  x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.shadowBlur=0;x.shadowColor='transparent';x.setLineDash([]);
+ renderStage='jogadores';
  const activeRemoteIds=new Set();
  if(GAME_STATE==='PLAYING'||GAME_STATE==='GAMEOVER') S.p.forEach(q=>{const m2=q.id==me;let worldX=q.x,worldY=q.y,rlx=0,rly=0,rmoving=false;
   if(m2){worldX=pp.x;worldY=pp.y}else{activeRemoteIds.add(q.id);let rp=remotePlayers.get(q.id);if(!rp||Math.hypot(q.x-rp.x,q.y-rp.y)>120){rp={x:q.x,y:q.y,lx:0,ly:0,m:false};remotePlayers.set(q.id,rp)}else{const dx=q.x-rp.x,dy=q.y-rp.y,d=Math.hypot(dx,dy);rp.x+=dx*.32;rp.y+=dy*.32;rp.m=d>.8;if(d>.8){rp.lx=dx/d;rp.ly=dy/d}}worldX=rp.x;worldY=rp.y;rlx=rp.lx;rly=rp.ly;rmoving=rp.m}
@@ -2593,8 +2595,10 @@ function draw(t){requestAnimationFrame(draw);
   const playerHpRatio=Math.max(0,Math.min(1,(Number(q.h)||0)/(Number(q.m)||1)));
   x.fillStyle='#000b';x.fillRect(X-16,Y+18,32,5);x.fillStyle='#e5e7eb';x.fillRect(X-15,Y+17,30,4);x.fillStyle='#ef4444';x.fillRect(X-15,Y+17,30*playerHpRatio,4);x.fillStyle='#ffffff88';x.fillRect(X-15,Y+17,30*playerHpRatio,1);x.globalAlpha=1});
  for(const id of remotePlayers.keys())if(!activeRemoteIds.has(id))remotePlayers.delete(id);
+ renderStage='particulas';
  drawWorldParticles(cx,cy,W,H,S.mp|0,dt);
  x.restore();
+ renderStage='interface';
  const hpBarRatio=Math.max(0,Math.min(1,(Number(p.h)||0)/(Number(p.m)||1)));
  const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,hpBarRatio<.3?'#7f1d1daa':T.vg);x.fillStyle=g;x.fillRect(0,0,W,H);
  // A onda e o tempo já aparecem no painel lateral; não desenhamos outra faixa no centro.
@@ -2604,36 +2608,27 @@ function draw(t){requestAnimationFrame(draw);
  else if(p.d)x.fillText('Você caiu! Espere os amigos.',W/2,128);
  else if(S.pa&&!p.ch)x.fillText('Jogo pausado: alguém escolhe uma melhoria',W/2,128);
  const key=p.ch?p.ch.join():'';if(key!=last){last=key;ui(p)}
+ renderStage='concluido';
+ lastRenderError='';
+ const renderErrorPanel=$('render-error-panel');if(renderErrorPanel&&Date.now()>renderErrorUntil)renderErrorPanel.remove();
+
  }catch(error){
   const message=String(error&&error.message||error||'erro desconhecido');
-  if(message!==lastRenderError){lastRenderError=message;console.error('[Slime Ascendant] falha no desenho principal; ativando desenho de segurança:',error)}
-  try{
-   resetGameCanvas();
-   const W=innerWidth,H=innerHeight,snap=S,own=snap&&Array.isArray(snap.p)?(snap.p.find(q=>q.id==me)||snap.p[0]):null;
-   if(own&&Number.isFinite(Number(own.x))&&Number.isFinite(Number(own.y))){
-    const ox=Number(own.x),oy=Number(own.y);
-    x.save();x.translate(W/2-ox,H/2-oy);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';
-    for(const enemy of Array.isArray(snap.e)?snap.e:[]){
-     if(!Array.isArray(enemy)||!Number.isFinite(Number(enemy[0]))||!Number.isFinite(Number(enemy[1])))continue;
-     const radius=Math.max(7,Math.min(30,Number(ER[enemy[2]])||10));
-     x.fillStyle=Number(enemy[4])>0?'#fb7185':'#ef4444';x.strokeStyle='#fee2e2';x.lineWidth=2;
-     x.beginPath();x.arc(Number(enemy[0]),Number(enemy[1]),radius,0,Math.PI*2);x.fill();x.stroke();
-    }
-    for(const player of Array.isArray(snap.p)?snap.p:[]){
-     if(!Number.isFinite(Number(player.x))||!Number.isFinite(Number(player.y)))continue;
-     x.fillStyle=CO[player.c]||'#4ade80';x.strokeStyle=player.id==me?'#fef08a':'#ffffff';x.lineWidth=player.id==me?4:2;
-     x.beginPath();x.ellipse(Number(player.x),Number(player.y),22,17,0,0,Math.PI*2);x.fill();x.stroke();
-    }
-    x.restore();
-    x.fillStyle='#fff';x.font='bold 12px system-ui';x.textAlign='center';x.fillText('Modo de segurança visual ativo',W/2,28);
-   }else{
-    x.fillStyle='#fff';x.font='bold 14px system-ui';x.textAlign='center';x.fillText('Recuperando a tela do jogo…',W/2,H/2);
-   }
-  }catch(fallbackError){
-   console.error('[Slime Ascendant] falha também no desenho de segurança:',fallbackError);
-   resetGameCanvas();
+  const detail=renderStage+' · '+message;
+  if(detail!==lastRenderError){
+   lastRenderError=detail;renderErrorUntil=Date.now()+5000;
+   console.error('[Slime Ascendant] falha no desenho principal:',renderStage,error);
+   let panel=$('render-error-panel');
+   if(!panel){panel=document.createElement('div');panel.id='render-error-panel';panel.style.cssText='position:fixed;z-index:9999;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);padding:10px 12px;border:1px solid #fca5a5;border-radius:10px;background:#450a0aee;color:#fff;font:600 12px/1.4 system-ui,sans-serif;text-align:center;white-space:normal;pointer-events:none';document.body.appendChild(panel)}
+   panel.textContent='Falha visual em '+renderStage+': '+message.slice(0,150)+' · tentando recuperar';
   }
- }
+  try{
+   // Reinicia o contexto 2D e a pilha save/restore, sem desenhar atores substitutos.
+   cv.width=cv.width;cv.height=cv.height;x.imageSmoothingEnabled=true;
+   if(groundCacheCanvas){groundCacheCanvas.width=groundCacheCanvas.width;groundCacheCanvas.height=groundCacheCanvas.height;groundCacheKey='';groundCacheX=NaN;groundCacheY=NaN}
+   resetGameCanvas();
+  }catch(resetError){console.error('[Slime Ascendant] falha ao reiniciar o canvas:',resetError)}
+
 }
 $('n').value=SV.name;setGameState('LOBBY');lobby();requestAnimationFrame(draw);
 if('serviceWorker' in navigator && location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{}))}
